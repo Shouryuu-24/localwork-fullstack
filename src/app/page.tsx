@@ -598,39 +598,48 @@ export default function LocalWorkPage() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 text-sm shrink-0">
-            {/* Theme Switcher */}
-            <div
-              role="group"
-              aria-label="Mode Tampilan"
-              className={'inline-flex items-center border p-0.5 ' + t.borderGrid + ' ' + (isDark ? 'bg-[#1C1A17]' : 'bg-white/60')}
-            >
-              {[
-                { mode: 'light' as ThemeMode, label: 'Terang', icon: Sun },
-                { mode: 'dark' as ThemeMode, label: 'Gelap', icon: Moon },
-                { mode: 'system' as ThemeMode, label: 'Sistem', icon: Monitor },
-              ].map(({ mode, label, icon: Icon }) => {
-                const active = themeMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => changeTheme(mode)}
-                    title={'Mode ' + label}
-                    className={
-                      'inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ' +
-                      (active
-                        ? isDark
-                          ? 'bg-[#F3EFE6] text-[#141311]'
-                          : 'bg-[#1C1917] text-[#F6F3EC]'
-                        : t.textMuted)
-                    }
-                  >
-                    <Icon className="h-3 w-3" />
-                    <span className="hidden sm:inline">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Theme Switcher: 1 tombol di HP, 3 tombol di desktop */}
+          <button
+            type="button"
+            onClick={() => {
+              const next: ThemeMode = themeMode === 'light' ? 'dark' : themeMode === 'dark' ? 'system' : 'light';
+              changeTheme(next);
+            }}
+            aria-label="Ganti Mode Tampilan"
+            title="Ganti tema (Terang / Gelap / Sistem)"
+            className={'sm:hidden inline-flex items-center justify-center border p-1.5 transition-colors cursor-pointer ' + t.borderGrid + ' ' + (isDark ? 'bg-[#1C1A17]' : 'bg-white/60')}
+          >
+            {themeMode === 'light' ? <Sun className="h-3.5 w-3.5" /> : themeMode === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Monitor className="h-3.5 w-3.5" />}
+          </button>
+
+          <div
+            role="group"
+            aria-label="Mode Tampilan"
+            className={'hidden sm:inline-flex items-center border p-0.5 ' + t.borderGrid + ' ' + (isDark ? 'bg-[#1C1A17]' : 'bg-white/60')}
+          >
+            {[
+              { mode: 'light' as ThemeMode, label: 'Terang', icon: Sun },
+              { mode: 'dark' as ThemeMode, label: 'Gelap', icon: Moon },
+              { mode: 'system' as ThemeMode, label: 'Sistem', icon: Monitor },
+            ].map(({ mode, label, icon: Icon }) => {
+              const active = themeMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => changeTheme(mode)}
+                  aria-label={'Mode ' + label}
+                  className={
+                    'inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ' +
+                    (active ? t.btnPrimary : t.textMuted + ' hover:opacity-80')
+                  }
+                >
+                  <Icon className="h-3 w-3" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
 
             <button
               type="button"
@@ -661,7 +670,7 @@ export default function LocalWorkPage() {
                       {user.name.charAt(0).toUpperCase()}
                     </span>
                   )}
-                  <span className="max-w-[90px] truncate">{user.name}</span>
+                  <span className="hidden sm:inline max-w-[100px] truncate">{user.name}</span>
                 </button>
                 <button
                   type="button"
