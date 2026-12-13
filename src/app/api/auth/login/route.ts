@@ -1,9 +1,14 @@
+﻿import { checkRateLimit, getClientIp, sanitizeText } from '@/lib/security';
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { signToken } from '@/lib/auth';
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  if (!checkRateLimit('auth:' + ip, 10, 60_000)) {
+    return NextResponse.json({ error: 'Terlalu banyak percobaan. Coba lagi 1 menit lagi.' }, { status: 429 });
+  }
   try {
     const { email, password } = await req.json();
     if (!email || !password) {

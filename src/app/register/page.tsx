@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -72,7 +72,7 @@ export default function RegisterPage() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col justify-between px-5 py-8 transition-colors duration-200 ${
+      className={`min-h-screen w-full overflow-x-hidden flex flex-col justify-between px-5 py-8 transition-colors duration-200 ${
         isDark ? 'bg-[#141311] text-[#F3EFE6]' : 'bg-[#F6F3EC] text-[#1C1917]'
       }`}
     >

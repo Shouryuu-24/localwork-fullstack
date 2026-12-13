@@ -1,3 +1,4 @@
+﻿import { checkRateLimit, getClientIp, sanitizeText } from '@/lib/security';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
@@ -13,7 +14,7 @@ const INITIAL_CAFES = [
     wifiSpeedMbps: 120,
     wifiProvider: 'Biznet Dedicated',
     powerOutlets: 'Banyak di setiap meja',
-    noiseLevel: 'Tenang — fokus kerja',
+    noiseLevel: 'Tenang â€” fokus kerja',
     seatingType: 'Meja kerja kayu & kursi ergonomis',
     hasMushola: true,
     is24Hours: false,
@@ -33,7 +34,7 @@ const INITIAL_CAFES = [
     wifiSpeedMbps: 85,
     wifiProvider: 'CBN Fiber',
     powerOutlets: 'Tersedia di dinding',
-    noiseLevel: 'Sedang — diskusi ringan',
+    noiseLevel: 'Sedang â€” diskusi ringan',
     seatingType: 'Meja panjang komunal',
     hasMushola: true,
     is24Hours: false,
@@ -152,6 +153,10 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  if (!checkRateLimit('cafes:' + ip, 8, 60_000)) {
+    return NextResponse.json({ error: 'Terlalu banyak permintaan. Tunggu sebentar.' }, { status: 429 });
+  }
   try {
     const session = await getSessionUser();
     const body = await req.json();
@@ -166,7 +171,7 @@ export async function POST(req: Request) {
         wifiSpeedMbps: Number(body.wifiSpeedMbps) || 50,
         wifiProvider: String(body.wifiProvider || 'Fiber Optic').trim(),
         powerOutlets: String(body.powerOutlets || 'Banyak di area indoor').trim(),
-        noiseLevel: String(body.noiseLevel || 'Tenang — fokus kerja').trim(),
+        noiseLevel: String(body.noiseLevel || 'Tenang â€” fokus kerja').trim(),
         seatingType: String(body.seatingType || 'Meja kerja & kursi kayu').trim(),
         hasMushola: Boolean(body.hasMushola),
         is24Hours: Boolean(body.is24Hours),

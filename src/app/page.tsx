@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
@@ -93,7 +93,7 @@ const EMPTY_CAFE_FORM = {
   wifiSpeedMbps: 80,
   wifiProvider: 'Biznet Fiber',
   powerOutlets: 'Banyak di area indoor',
-  noiseLevel: 'Tenang — fokus kerja',
+  noiseLevel: 'Tenang â€” fokus kerja',
   seatingType: 'Meja kerja & kursi kayu',
   minDrinkPrice: 28000,
   openHour: 8,
@@ -280,7 +280,7 @@ export default function LocalWorkPage() {
     ].filter(Boolean);
 
     const summary = [
-      'Rekomendasi Lokasi Kerja / Rapat — ' + cafe.name,
+      'Rekomendasi Lokasi Kerja / Rapat â€” ' + cafe.name,
       'Alamat: ' + cafe.area + ', ' + cafe.city,
       'WiFi: ' + cafe.wifiSpeedMbps + ' Mbps (' + cafe.wifiProvider + ')',
       'Colokan: ' + cafe.powerOutlets,
@@ -593,7 +593,7 @@ export default function LocalWorkPage() {
               <BrandLogo accentClass={t.accentText} size="md" />
             </Link>
             <span className={'hidden md:inline-block text-xs border-l pl-3 ' + t.textMuted + ' ' + t.borderSubtle}>
-              Indeks Ruang Kerja & Kafe — ID
+              Indeks Ruang Kerja & Kafe â€” ID
             </span>
           </div>
 
@@ -715,7 +715,7 @@ export default function LocalWorkPage() {
             </div>
             <div className="lg:col-span-4 lg:text-right">
               <p className={'text-sm leading-relaxed ' + t.textSecondary}>
-                Cek WiFi, colokan, dan fasilitas—urut dari lokasi terdekatmu.
+                Cek WiFi, colokan, dan fasilitasâ€”urut dari lokasi terdekatmu.
               </p>
             </div>
           </div>
@@ -823,7 +823,7 @@ export default function LocalWorkPage() {
               }
             >
               <Bookmark className="h-3 w-3" />
-              <span>Daftar Simpan ({user.savedIds.length})</span>
+              <span>Daftar Simpan ({user.savedIds.filter((id) => cafes.some((c) => c.id === id)).length})</span>
             </button>
           )}
         </section>
@@ -841,7 +841,7 @@ export default function LocalWorkPage() {
             </p>
           </div>
         ) : (
-          <div className={'grid grid-cols-1 md:grid-cols-2 border-t border-l ' + t.borderGrid}>
+          <div className={'grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-l ' + t.borderGrid}>
             {processedCafes.map((cafe, index) => {
               const isSaved = user?.savedIds?.includes(cafe.id) ?? false;
               const isOwner = Boolean(user && cafe.addedById && user.id === cafe.addedById);

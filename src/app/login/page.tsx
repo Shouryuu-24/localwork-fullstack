@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -63,7 +63,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col justify-between px-5 py-8 transition-colors duration-200 ${
+      className={`min-h-screen w-full overflow-x-hidden flex flex-col justify-between px-5 py-8 transition-colors duration-200 ${
         isDark ? 'bg-[#141311] text-[#F3EFE6]' : 'bg-[#F6F3EC] text-[#1C1917]'
       }`}
     >
@@ -146,7 +146,7 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 className={`w-full border px-3.5 py-2.5 text-sm focus:outline-none ${
                   isDark
                     ? 'border-[#F3EFE6]/25 bg-[#22201D] text-[#F3EFE6] placeholder:text-[#78716C] focus:border-[#F3EFE6]'
