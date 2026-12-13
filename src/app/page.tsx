@@ -584,10 +584,10 @@ export default function LocalWorkPage() {
   };
 
   return (
-    <div className={'min-h-screen transition-colors duration-200 ' + t.page}>
+    <div className={'min-h-screen overflow-x-hidden transition-colors duration-200 ' + t.page}>
       {/* Top Bar */}
       <header className={'border-b sticky top-0 z-30 backdrop-blur-sm transition-colors duration-200 ' + t.header}>
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-3 sm:gap-3 sm:px-5 sm:py-4">
           <div className="flex items-center gap-3">
             <Link href="/" aria-label="Beranda LocalWork">
               <BrandLogo accentClass={t.accentText} size="md" />
@@ -597,7 +597,7 @@ export default function LocalWorkPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 text-sm">
+          <div className="flex items-center gap-1.5 sm:gap-3 text-sm shrink-0">
             {/* Theme Switcher */}
             <div
               role="group"
@@ -635,7 +635,7 @@ export default function LocalWorkPage() {
             <button
               type="button"
               onClick={openAddCafeModal}
-              className={'inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ' + t.btnPrimary}
+              className={'inline-flex items-center gap-1 border px-2 py-1.5 sm:gap-1.5 sm:px-3 text-xs font-medium transition-colors cursor-pointer ' + t.btnPrimary}
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Kirim Lokasi</span>
@@ -643,7 +643,7 @@ export default function LocalWorkPage() {
             </button>
 
             {user ? (
-              <div className={'flex items-center gap-2 border pl-2 pr-2.5 py-1 ' + t.borderGrid + ' ' + (isDark ? 'bg-[#1C1A17]' : 'bg-white/70')}>
+              <div className={'flex items-center gap-1.5 sm:gap-2 border pl-1.5 pr-2 sm:pl-2 sm:pr-2.5 py-1 ' + t.borderGrid + ' ' + (isDark ? 'bg-[#1C1A17]' : 'bg-white/70')}>
                 <button
                   type="button"
                   onClick={openProfileModal}
@@ -730,7 +730,7 @@ export default function LocalWorkPage() {
                 onClick={handleToggleNearest}
                 disabled={locating}
                 className={
-                  'inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer mr-1 ' +
+                  'inline-flex items-center gap-1 border px-2 py-1.5 sm:gap-1.5 sm:px-3 text-xs font-medium transition-colors cursor-pointer mr-1 ' +
                   (sortByNearest ? 'border-[#B45309] bg-[#B45309] text-white' : t.btnOutline)
                 }
               >
