@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  avatar    String?  @db.Text
+  age       Int?
+  location  String?
+  savedIds  String[] @default(["1"])
+  createdAt DateTime @default(now())
+  cafes     Cafe[]
+  reviews   Review[]
+}
+
+model Cafe {
+  id                 String   @id @default(cuid())
+  name               String
+  city               String
+  area               String
+  lat                Float?
+  lng                Float?
+  wifiSpeedMbps      Int
+  wifiProvider       String
+  powerOutlets       String
+  noiseLevel         String
+  seatingType        String
+  hasMushola         Boolean  @default(false)
+  is24Hours          Boolean  @default(false)
+  hasMeetingRoom     Boolean  @default(false)
+  hasSpaciousParking Boolean  @default(false)
+  minDrinkPrice      Int
+  openHour           Int      @default(8)
+  closeHour          Int      @default(22)
+  lastVerified       String   @default("Baru saja")
+  createdAt          DateTime @default(now())
+
+  addedById          String?
+  addedBy            User?    @relation(fields: [addedById], references: [id], onDelete: SetNull)
+  reviews            Review[]
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  comment      String   @db.Text
+  testedWifi   Int?
+  workComfort  String   @default("Nyaman untuk fokus")
+  createdAt    DateTime @default(now())
+
+  cafeId       String
+  cafe         Cafe     @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
