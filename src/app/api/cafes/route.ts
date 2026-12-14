@@ -142,8 +142,28 @@ export async function GET() {
       },
     });
 
+    const seenKeys = new Set<string>();
+    const uniqueCafes = [];
+    const duplicateIds: string[] = [];
+
+    for (const c of cafes) {
+      const key = `${c.name.trim().toLowerCase()}::${c.city.trim().toLowerCase()}`;
+      if (seenKeys.has(key)) {
+        duplicateIds.push(c.id);
+      } else {
+        seenKeys.add(key);
+        uniqueCafes.push(c);
+      }
+    }
+
+    if (duplicateIds.length > 0) {
+      await prisma.cafe.deleteMany({
+        where: { id: { in: duplicateIds } },
+      });
+    }
+
     return NextResponse.json(
-      { cafes },
+      { cafes: uniqueCafes },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } }
     );
   } catch (err) {
@@ -195,3 +215,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Gagal menyimpan lokasi' }, { status: 500 });
   }
 }
+
+
