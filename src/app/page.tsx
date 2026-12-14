@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
@@ -114,7 +114,7 @@ const EMPTY_CAFE_FORM = {
   wifiSpeedMbps: 80,
   wifiProvider: 'Biznet Fiber',
   powerOutlets: 'Banyak di area indoor',
-  noiseLevel: 'Tenang â€” fokus kerja',
+  noiseLevel: 'Tenang — fokus kerja',
   seatingType: 'Meja kerja & kursi kayu',
   minDrinkPrice: 28000,
   openHour: 8,
@@ -301,7 +301,7 @@ export default function LocalWorkPage() {
     ].filter(Boolean);
 
     const summary = [
-      'Rekomendasi Lokasi Kerja / Rapat â€” ' + cafe.name,
+      'Rekomendasi Lokasi Kerja / Rapat — ' + cafe.name,
       'Alamat: ' + cafe.area + ', ' + cafe.city,
       'WiFi: ' + cafe.wifiSpeedMbps + ' Mbps (' + cafe.wifiProvider + ')',
       'Colokan: ' + cafe.powerOutlets,
@@ -614,7 +614,7 @@ export default function LocalWorkPage() {
               <BrandLogo accentClass={t.accentText} size="md" />
             </Link>
             <span className={'hidden md:inline-block text-xs border-l pl-3 ' + t.textMuted + ' ' + t.borderSubtle}>
-              Indeks Ruang Kerja & Kafe â€” ID
+              Indeks Ruang Kerja & Kafe — ID
             </span>
           </div>
 
@@ -736,7 +736,7 @@ export default function LocalWorkPage() {
             </div>
             <div className="lg:col-span-4 lg:text-right">
               <p className={'text-sm leading-relaxed ' + t.textSecondary}>
-                Cek WiFi, colokan, dan fasilitasâ€”urut dari lokasi terdekatmu.
+                Cek WiFi, colokan, dan fasilitas — urut dari lokasi terdekatmu.
               </p>
             </div>
           </div>
@@ -1000,7 +1000,12 @@ export default function LocalWorkPage() {
                         </div>
 
                         {/* Pill Fasilitas */}
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-1.5 min-h-[24px]">
+                          {!cafe.hasMushola && !cafe.is24Hours && !cafe.hasMeetingRoom && !cafe.hasSpaciousParking && (
+                            <span className={'rounded-full border px-2 py-0.5 text-[11px] ' + t.borderSubtle + ' ' + t.textMuted}>
+                              Standar Kerja
+                            </span>
+                          )}
                           {cafe.hasMushola && (
                             <span className={'rounded-full border px-2 py-0.5 text-[11px] ' + t.borderSubtle + ' ' + t.textSecondary}>
                               Mushola
