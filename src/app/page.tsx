@@ -126,6 +126,8 @@ const EMPTY_CAFE_FORM = {
 };
 
 export default function LocalWorkPage() {
+  const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
+  useEffect(() => { setCurrentHour(new Date().getHours()); const timer = setInterval(() => setCurrentHour(new Date().getHours()), 30000); return () => clearInterval(timer); }, []);
   const router = useRouter();
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -1035,7 +1037,7 @@ export default function LocalWorkPage() {
                       <div>
                         <span className={t.textMuted}>Mulai </span>
                         <span className="font-semibold">
-                          Rp {Number(cafe.minSpendRp || 0).toLocaleString('id-ID')}
+                          Rp {Number((cafe as Record<string, unknown>).minOrderRp ?? (cafe as Record<string, unknown>).minSpendRp ?? 0).toLocaleString('id-ID')}
                         </span>
                       </div>
                       <Link

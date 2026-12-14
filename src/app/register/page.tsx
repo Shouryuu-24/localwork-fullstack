@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import TurnstileWidget from '@/components/TurnstileWidget';
 
 import React, { useEffect, useState } from 'react';
@@ -54,8 +54,7 @@ export default function RegisterPage() {
           age: age.trim() === '' ? null : Number(age),
           location: location.trim() || null,
           email: email.trim(),
-          password,
-        , turnstileToken }),
+          password, turnstileToken }),
       });
       const data = await res.json();
       if (!res.ok) {

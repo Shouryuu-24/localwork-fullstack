@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import TurnstileWidget from '@/components/TurnstileWidget';
 
 import React, { useEffect, useState } from 'react';
