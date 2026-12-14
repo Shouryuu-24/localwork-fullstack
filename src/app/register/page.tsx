@@ -1,4 +1,5 @@
-﻿'use client';
+﻿import TurnstileWidget from '@/components/TurnstileWidget';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -38,6 +39,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -48,13 +50,12 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
+        body: JSON.stringify({ name: name.trim(),
           age: age.trim() === '' ? null : Number(age),
           location: location.trim() || null,
           email: email.trim(),
           password,
-        }),
+        , turnstileToken }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -232,7 +233,8 @@ export default function RegisterPage() {
               />
             </div>
 
-            <button
+            <TurnstileWidget onVerify={setTurnstileToken} />
+          <button
               type="submit"
               disabled={submitting}
               className={`w-full border py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer mt-2 disabled:opacity-60 ${
@@ -271,3 +273,4 @@ export default function RegisterPage() {
     </div>
   );
 }
+
