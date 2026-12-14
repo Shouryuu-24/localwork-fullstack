@@ -26,6 +26,7 @@ model Cafe {
   name               String
   city               String
   area               String
+  imageUrl           String?
   lat                Float?
   lng                Float?
   wifiSpeedMbps      Int

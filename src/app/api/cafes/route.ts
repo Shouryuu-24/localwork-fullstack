@@ -1,4 +1,4 @@
-﻿import { checkRateLimit, getClientIp, sanitizeText } from '@/lib/security';
+import { checkRateLimit, getClientIp, sanitizeText } from '@/lib/security';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
@@ -180,6 +180,13 @@ export async function POST(req: Request) {
   try {
     const session = await getSessionUser();
     const body = await req.json();
+    const rawImageUrl = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : '';
+    const validImageUrl =
+      rawImageUrl.startsWith('https://') ||
+      rawImageUrl.startsWith('http://') ||
+      (rawImageUrl.startsWith('data:image/') && rawImageUrl.length < 450000)
+        ? rawImageUrl
+        : null;
 
     const cafe = await prisma.cafe.create({
       data: {

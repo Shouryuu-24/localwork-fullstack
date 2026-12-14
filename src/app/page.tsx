@@ -18,6 +18,7 @@ interface Cafe {
   name: string;
   city: string;
   area: string;
+  imageUrl?: string | null;
   lat?: number | null;
   lng?: number | null;
   wifiSpeedMbps: number;
@@ -108,7 +109,7 @@ function getOpenStatus(
 const EMPTY_CAFE_FORM = {
   name: '',
   city: 'Jakarta',
-  area: '',
+  area: '', imageUrl: '',
   lat: '',
   lng: '',
   wifiSpeedMbps: 80,
@@ -126,7 +127,30 @@ const EMPTY_CAFE_FORM = {
 };
 
 export default function LocalWorkPage() {
-  const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
+    const handleCafeImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxWidth = 900;
+        const scale = Math.min(1, maxWidth / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          setCafeForm((prev) => ({ ...prev, imageUrl: compressed }));
+        }
+      };
+      if (typeof reader.result === 'string') img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
   useEffect(() => { setCurrentHour(new Date().getHours()); const timer = setInterval(() => setCurrentHour(new Date().getHours()), 30000); return () => clearInterval(timer); }, []);
   const router = useRouter();
   const [cafes, setCafes] = useState<Cafe[]>([]);
@@ -329,7 +353,7 @@ export default function LocalWorkPage() {
     setCafeForm({
       name: cafe.name,
       city: cafe.city,
-      area: cafe.area,
+      area: cafe.area, imageUrl: cafe.imageUrl ?? '',
       lat: cafe.lat != null ? String(cafe.lat) : '',
       lng: cafe.lng != null ? String(cafe.lng) : '',
       wifiSpeedMbps: cafe.wifiSpeedMbps,
@@ -870,7 +894,7 @@ export default function LocalWorkPage() {
                 const isOwner = Boolean(user && cafe.addedById && user.id === cafe.addedById);
                 const reviewCount = cafe._count?.reviews ?? 0;
                 const status = getOpenStatus(cafe, currentHour);
-                const coverUrl = getCafeCover(cafe.name, index);
+                const coverUrl = cafe.imageUrl && cafe.imageUrl.trim() ? cafe.imageUrl : getCafeCover(cafe.name, index);
 
                 return (
                   <article
@@ -1334,7 +1358,56 @@ export default function LocalWorkPage() {
               </div>
 
               <div>
-                <label className={'block text-xs font-mono uppercase mb-1 ' + t.textSecondary}>Kawasan / Alamat *</label>
+                <label className={'block text-xs font-mono uppercase mb-1 ' + t.textSecondary}>
+                  FOTO TEMPAT (UPLOAD ATAU LINK URL)
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <label
+                    className={
+                      'inline-flex items-center justify-center border px-3 py-2 text-xs font-mono uppercase cursor-pointer shrink-0 transition ' +
+                      t.borderInput +
+                      ' ' +
+                      t.inputBg +
+                      ' hover:opacity-80'
+                    }
+                  >
+                    Pilih Foto
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCafeImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Atau tempel link foto (https://...)"
+                    value={cafeForm.imageUrl.startsWith('data:image/') ? '' : cafeForm.imageUrl}
+                    onChange={(e) => setCafeForm({ ...cafeForm, imageUrl: e.target.value })}
+                    className={'w-full border px-3 py-2 text-xs focus:outline-none ' + t.borderInput + ' ' + t.inputBg}
+                  />
+                </div>
+                {cafeForm.imageUrl && (
+                  <div className="mt-2 relative h-28 w-full overflow-hidden rounded-lg border border-stone-600/40">
+                    <img
+                      src={cafeForm.imageUrl}
+                      alt="Preview lokasi"
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCafeForm({ ...cafeForm, imageUrl: '' })}
+                      className="absolute top-1.5 right-1.5 rounded bg-black/75 px-2 py-0.5 text-[10px] font-mono text-white cursor-pointer"
+                    >
+                      Hapus Foto
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className={'block text-xs font-mono uppercase mb-1 ' + t.textSecondary}>
+                  KAWASAN / ALAMAT *</label>
                 <input
                   required
                   type="text"
