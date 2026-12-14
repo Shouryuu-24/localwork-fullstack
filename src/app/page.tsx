@@ -154,6 +154,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
   useEffect(() => { setCurrentHour(new Date().getHours()); const timer = setInterval(() => setCurrentHour(new Date().getHours()), 30000); return () => clearInterval(timer); }, []);
   const router = useRouter();
   const [cafes, setCafes] = useState<Cafe[]>([]);
+  const [detailCafe, setDetailCafe] = useState<Cafe | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -794,7 +795,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                 <span>{locating ? 'Mendeteksi...' : sortByNearest ? 'Terdekat Aktif' : 'Terdekat Saya'}</span>
               </button>
 
-              {['Semua', 'Jakarta', 'Bandung', 'Yogyakarta'].map((city) => {
+              {['Semua', 'Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Malang', 'Semarang', 'Denpasar', 'Medan', 'Makassar', 'Tangerang', 'Bekasi', 'Depok', 'Bogor'].map((city) => {
                 const active = selectedCity === city && !sortByNearest;
                 return (
                   <button
@@ -999,7 +1000,25 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                           )}
                         </div>
 
-                        {/* Metrik Kerja Ringkas (WiFi & Listrik) */}
+                                        <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDetailCafe(cafe)}
+                    className={'rounded-lg border px-2.5 py-1 text-[11px] font-mono font-medium transition cursor-pointer ' + t.borderSubtle + ' ' + t.textMuted + ' hover:border-emerald-500/60 hover:text-emerald-500'}
+                  >
+                    Detail &amp; Google Maps
+                  </button>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${cafe.lat},${cafe.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition"
+                  >
+                    Rute Maps ↗
+                  </a>
+                </div>
+
+                {/* Metrik Kerja Ringkas (WiFi & Listrik) */}
                         <div className={'grid grid-cols-2 gap-2.5 my-4 p-3 rounded-xl border ' + t.borderSubtle}>
                           <div>
                             <span className={'block text-[10px] font-mono uppercase ' + t.textMuted}>
@@ -1076,7 +1095,130 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
               })}
             </div>
         )}
-      </main>
+            {/* Modal Detail Kafe */}
+      {detailCafe && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          onClick={() => setDetailCafe(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <span className="inline-block rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
+                  {detailCafe.city} {detailCafe.area ? `• ${detailCafe.area}` : ''}
+                </span>
+                <h3 className="text-xl font-bold tracking-tight">{detailCafe.name}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailCafe(null)}
+                className="rounded-lg border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-mono hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+
+            {detailCafe.imageUrl && (
+              <div className="mb-4 h-56 w-full overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+                <img
+                  src={detailCafe.imageUrl}
+                  alt={detailCafe.name}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3 mb-4 text-xs">
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3">
+                <div className="text-zinc-500 font-mono mb-0.5">KECEPATAN WIFI</div>
+                <div className="text-sm font-bold">
+                  {detailCafe.wifiSpeedMbps} Mbps {detailCafe.wifiProvider ? `(${detailCafe.wifiProvider})` : ''}
+                </div>
+              </div>
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3">
+                <div className="text-zinc-500 font-mono mb-0.5">MIN. MINUMAN</div>
+                <div className="text-sm font-bold">Mulai Rp {Number(detailCafe.minDrinkPrice).toLocaleString('id-ID')}</div>
+              </div>
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3">
+                <div className="text-zinc-500 font-mono mb-0.5">JAM OPERASIONAL</div>
+                <div className="text-sm font-bold">
+                  {detailCafe.is24Hours
+                    ? 'Buka 24 Jam'
+                    : `${String(detailCafe.openHour).padStart(2, '0')}:00 - ${String(detailCafe.closeHour).padStart(2, '0')}:00 WIB`}
+                </div>
+              </div>
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3">
+                <div className="text-zinc-500 font-mono mb-0.5">COLOKAN &amp; SUASANA</div>
+                <div className="text-xs font-bold">
+                  {detailCafe.powerOutlets} • {detailCafe.noiseLevel}
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-5">
+              <div className="text-xs text-zinc-500 font-mono mb-2">FASILITAS &amp; KONDISI KERJA</div>
+              <div className="flex flex-wrap gap-1.5">
+                {detailCafe.seatingType && (
+                  <span className="rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 text-xs font-medium">
+                    Kursi: {detailCafe.seatingType}
+                  </span>
+                )}
+                {detailCafe.hasMushola && (
+                  <span className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    Mushola
+                  </span>
+                )}
+                {detailCafe.hasMeetingRoom && (
+                  <span className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    Ruang Meeting
+                  </span>
+                )}
+                {detailCafe.hasSpaciousParking && (
+                  <span className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    Parkir Luas
+                  </span>
+                )}
+                {detailCafe.is24Hours && (
+                  <span className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    24 Jam
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${detailCafe.lat ?? ''},${detailCafe.lng ?? ''}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition"
+              >
+                Buka Rute di Google Maps
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  const mapsLink = detailCafe.lat && detailCafe.lng
+                    ? `https://www.google.com/maps/search/?api=1&query=${detailCafe.lat},${detailCafe.lng}`
+                    : window.location.href;
+                  const text = `Yuk kerja/meeting di ${detailCafe.name} (${detailCafe.city})! WiFi ${detailCafe.wifiSpeedMbps} Mbps, mulai Rp ${Number(detailCafe.minDrinkPrice).toLocaleString('id-ID')}. Lokasi: ${mapsLink}`;
+                  navigator.clipboard?.writeText(text);
+                  setCopiedId(detailCafe.id);
+                  setTimeout(() => setCopiedId(null), 2500);
+                }}
+                className="flex items-center justify-center rounded-xl border border-zinc-300 dark:border-zinc-700 px-4 py-2.5 text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
+              >
+                {copiedId === detailCafe.id ? 'Info & Maps Tersalin!' : 'Salin Info untuk Tim'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </main>
 
       {/* Modal Edit Profil + Crop & Zoom */}
       {showProfileModal && user && (
@@ -1352,6 +1494,16 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                     <option value="Jakarta">Jakarta</option>
                     <option value="Bandung">Bandung</option>
                     <option value="Yogyakarta">Yogyakarta</option>
+                    <option value="Surabaya">Surabaya</option>
+                    <option value="Malang">Malang</option>
+                    <option value="Semarang">Semarang</option>
+                    <option value="Denpasar">Denpasar</option>
+                    <option value="Medan">Medan</option>
+                    <option value="Makassar">Makassar</option>
+                    <option value="Tangerang">Tangerang</option>
+                    <option value="Bekasi">Bekasi</option>
+                    <option value="Depok">Depok</option>
+                    <option value="Bogor">Bogor</option>
                     <option value="Surabaya">Surabaya</option>
                   </select>
                 </div>
