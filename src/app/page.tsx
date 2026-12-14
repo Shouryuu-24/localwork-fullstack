@@ -67,20 +67,23 @@ function formatDistance(km: number): string {
   return km.toFixed(1) + ' km';
 }
 
-function getOpenStatus(cafe: { is24Hours: boolean; openHour?: number; closeHour?: number }) {
+function getOpenStatus(
+  cafe: { is24Hours?: boolean; openHour?: number; closeHour?: number },
+  currentHour?: number
+) {
   if (cafe.is24Hours) return { isOpen: true, label: '24 Jam' };
-  const openH = cafe.openHour ?? 8;
-  const closeH = cafe.closeHour ?? 22;
-  const nowHour = new Date().getHours();
+  const open = cafe.openHour ?? 8;
+  const close = cafe.closeHour ?? 22;
+  const nowHour = currentHour ?? new Date().getHours();
   const isOpen =
-    closeH > openH
-      ? nowHour >= openH && nowHour < closeH
-      : nowHour >= openH || nowHour < closeH;
-  const openStr = String(openH).padStart(2, '0') + '.00';
-  const closeStr = String(closeH).padStart(2, '0') + '.00';
+    close < open
+      ? nowHour >= open || nowHour < close
+      : nowHour >= open && nowHour < close;
+  const openStr = String(open).padStart(2, '0') + '.00';
+  const closeStr = String(close).padStart(2, '0') + '.00';
   return {
     isOpen,
-    label: isOpen ? 'Buka s/d ' + closeStr : 'Tutup (' + openStr + ')',
+    label: (isOpen ? 'Buka' : 'Tutup') + ' • ' + openStr + ' - ' + closeStr,
   };
 }
 
@@ -1395,3 +1398,4 @@ export default function LocalWorkPage() {
     </div>
   );
 }
+
