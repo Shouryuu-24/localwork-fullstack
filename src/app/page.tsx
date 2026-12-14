@@ -67,6 +67,24 @@ function formatDistance(km: number): string {
   return km.toFixed(1) + ' km';
 }
 
+const CAFE_COVER_IMAGES = [
+  'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
+];
+
+function getCafeCover(name: string, index: number): string {
+  let hash = index;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return CAFE_COVER_IMAGES[hash % CAFE_COVER_IMAGES.length];
+}
 function getOpenStatus(
   cafe: { is24Hours?: boolean; openHour?: number; closeHour?: number },
   currentHour?: number
@@ -844,154 +862,188 @@ export default function LocalWorkPage() {
             </p>
           </div>
         ) : (
-          <div className={'grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-l ' + t.borderGrid}>
-            {processedCafes.map((cafe, index) => {
-              const isSaved = user?.savedIds?.includes(cafe.id) ?? false;
-              const isOwner = Boolean(user && cafe.addedById && user.id === cafe.addedById);
-              const num = String(index + 1).padStart(2, '0');
-              const reviewCount = cafe._count?.reviews ?? 0;
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {processedCafes.map((cafe, index) => {
+                const isSaved = user?.savedIds?.includes(cafe.id) ?? false;
+                const isOwner = Boolean(user && cafe.addedById && user.id === cafe.addedById);
+                const reviewCount = cafe._count?.reviews ?? 0;
+                const status = getOpenStatus(cafe, currentHour);
+                const coverUrl = getCafeCover(cafe.name, index);
 
-              return (
-                <article
-                  key={cafe.id}
-                  className={'group flex flex-col justify-between border-r border-b p-6 sm:p-7 transition-colors ' + t.borderGrid + ' ' + t.card}
-                >
-                  <div>
-                    <div className={'flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-4 ' + t.textMuted}>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span>
-                          NO. {num} &mdash; {cafe.city.toUpperCase()}
-                        </span>
-                        <span
-                          className={
-                            'border px-2 py-0.5 text-[10px] font-semibold ' +
-                            (cafe.openStatus.isOpen
-                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
-                              : 'border-red-500/40 bg-red-500/10 text-red-400')
-                          }
-                        >
-                          {cafe.openStatus.label}
-                        </span>
-                        {cafe.distanceKm !== null && (
-                          <span className={'border border-[#B45309]/40 bg-[#B45309]/15 px-2 py-0.5 text-[11px] font-semibold ' + t.accentText}>
-                            {formatDistance(cafe.distanceKm)}
+                return (
+                  <article
+                    key={cafe.id}
+                    className={
+                      'group flex flex-col justify-between rounded-2xl border overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 ' +
+                      t.borderGrid +
+                      ' ' +
+                      t.card
+                    }
+                  >
+                    <div>
+                      {/* Cover Foto Ala Laptop Friendly + Badge Melayang */}
+                      <div className="relative h-44 w-full overflow-hidden bg-stone-200 dark:bg-stone-800">
+                        <Link href={'/cafe/' + cafe.id} className="block h-full w-full">
+                          <img
+                            src={coverUrl}
+                            alt={cafe.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </Link>
+
+                        {/* Badge Status Buka/Tutup Real-Time */}
+                        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                          <span
+                            className={
+                              'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium backdrop-blur-md shadow-sm ' +
+                              (status.isOpen
+                                ? 'bg-emerald-950/80 text-emerald-200 border border-emerald-500/30'
+                                : 'bg-rose-950/80 text-rose-200 border border-rose-500/30')
+                            }
+                          >
+                            <span
+                              className={
+                                'h-1.5 w-1.5 rounded-full ' +
+                                (status.isOpen ? 'bg-emerald-400' : 'bg-rose-400')
+                              }
+                            />
+                            {status.label}
                           </span>
-                        )}
-                      </div>
+                        </div>
 
-                      <div className="flex items-center gap-2.5">
-                        {isOwner && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => openEditCafeModal(cafe)}
-                              title="Edit lokasi"
-                              className={'inline-flex items-center gap-1 text-xs cursor-pointer ' + t.textMuted + ' hover:text-amber-500'}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteCafe(cafe)}
-                              title="Hapus lokasi"
-                              className={'inline-flex items-center gap-1 text-xs cursor-pointer ' + t.textMuted + ' hover:text-red-500'}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </>
-                        )}
+                        {/* Tombol Simpan Melayang */}
                         <button
                           type="button"
                           onClick={() => toggleSaveCafe(cafe.id)}
+                          title={isSaved ? 'Hapus dari Daftar Simpan' : 'Simpan lokasi'}
                           className={
-                            'inline-flex items-center gap-1 text-xs transition-colors cursor-pointer ' +
-                            (isSaved ? t.accentText + ' font-semibold' : t.textMuted)
+                            'absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium backdrop-blur-md shadow-sm transition cursor-pointer ' +
+                            (isSaved
+                              ? 'bg-amber-600 text-white'
+                              : 'bg-white/90 text-stone-800 hover:bg-white')
                           }
                         >
                           <Bookmark className={'h-3.5 w-3.5 ' + (isSaved ? 'fill-current' : '')} />
                           <span>{isSaved ? 'Tersimpan' : 'Simpan'}</span>
                         </button>
+
+                        {/* Label Kota di Kiri Bawah Foto */}
+                        <span className="absolute bottom-2.5 left-3 rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-mono uppercase tracking-wider text-white backdrop-blur-sm">
+                          {cafe.city}
+                        </span>
+                      </div>
+
+                      {/* Konten Utama Kartu */}
+                      <div className="p-5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <Link href={'/cafe/' + cafe.id}>
+                              <h2
+                                className={
+                                  'text-lg font-bold leading-snug tracking-tight transition-colors ' +
+                                  (isDark ? 'group-hover:text-[#F59E0B]' : 'group-hover:text-[#B45309]')
+                                }
+                              >
+                                {cafe.name}
+                              </h2>
+                            </Link>
+                            <p className={'text-xs mt-1 ' + t.textSecondary}>{cafe.area}</p>
+                          </div>
+
+                          {isOwner && (
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => openEditCafeModal(cafe)}
+                                title="Edit lokasi"
+                                className={'p-1 rounded cursor-pointer ' + t.textMuted + ' hover:text-amber-500'}
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCafe(cafe)}
+                                title="Hapus lokasi"
+                                className={'p-1 rounded cursor-pointer ' + t.textMuted + ' hover:text-red-500'}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Metrik Kerja Ringkas (WiFi & Listrik) */}
+                        <div className={'grid grid-cols-2 gap-2.5 my-4 p-3 rounded-xl border ' + t.borderSubtle}>
+                          <div>
+                            <span className={'block text-[10px] font-mono uppercase ' + t.textMuted}>
+                              WiFi
+                            </span>
+                            <span className="text-sm font-bold tabular-nums">
+                              {cafe.wifiSpeedMbps} Mbps
+                            </span>
+                            <span className={'block text-[11px] truncate ' + t.textSecondary}>
+                              {cafe.wifiProvider}
+                            </span>
+                          </div>
+                          <div>
+                            <span className={'block text-[10px] font-mono uppercase ' + t.textMuted}>
+                              Colokan
+                            </span>
+                            <span className="text-sm font-semibold block truncate">
+                              {cafe.powerOutlets}
+                            </span>
+                            <span className={'block text-[11px] truncate ' + t.textSecondary}>
+                              {cafe.noiseLevel}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Pill Fasilitas */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {cafe.hasMushola && (
+                            <span className={'rounded-full border px-2 py-0.5 text-[11px] ' + t.borderSubtle + ' ' + t.textSecondary}>
+                              Mushola
+                            </span>
+                          )}
+                          {cafe.is24Hours && (
+                            <span className={'rounded-full border px-2 py-0.5 text-[11px] ' + t.borderSubtle + ' ' + t.textSecondary}>
+                              24 Jam
+                            </span>
+                          )}
+                          {cafe.hasMeetingRoom && (
+                            <span className={'rounded-full border px-2 py-0.5 text-[11px] ' + t.borderSubtle + ' ' + t.textSecondary}>
+                              Meeting Room
+                            </span>
+                          )}
+                          {cafe.hasSpaciousParking && (
+                            <span className={'rounded-full border px-2 py-0.5 text-[11px] ' + t.borderSubtle + ' ' + t.textSecondary}>
+                              Parkir Luas
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="mb-5">
-                      <Link href={'/cafe/' + cafe.id}>
-                        <h2 className={'text-xl sm:text-2xl font-bold tracking-tight transition-colors ' + (isDark ? 'group-hover:text-[#F59E0B]' : 'group-hover:text-[#B45309]')}>
-                          {cafe.name}
-                        </h2>
-                      </Link>
-                      <p className={'text-sm mt-1 ' + t.textSecondary}>{cafe.area}</p>
-                    </div>
-
-                    <div className={'grid grid-cols-2 gap-4 border-y py-3.5 mb-5 ' + t.borderSubtle}>
+                    {/* Footer Harga & Catatan */}
+                    <div className={'px-5 py-3.5 border-t flex items-center justify-between text-xs ' + t.borderSubtle}>
                       <div>
-                        <span className={'block text-[11px] font-mono uppercase ' + t.textMuted}>
-                          Koneksi WiFi
-                        </span>
-                        <span className="text-base font-bold tabular-nums">
-                          {cafe.wifiSpeedMbps} Mbps
-                        </span>
-                        <span className={'block text-xs ' + t.textSecondary}>{cafe.wifiProvider}</span>
-                      </div>
-                      <div>
-                        <span className={'block text-[11px] font-mono uppercase ' + t.textMuted}>
-                          Kelistrikan
-                        </span>
-                        <span className="text-sm font-semibold block mt-0.5">
-                          {cafe.powerOutlets}
+                        <span className={t.textMuted}>Mulai </span>
+                        <span className="font-semibold">
+                          Rp {Number(cafe.minSpendRp || 0).toLocaleString('id-ID')}
                         </span>
                       </div>
-                    </div>
-
-                    <dl className="space-y-1.5 text-xs mb-5">
-                      <div className="flex justify-between gap-4">
-                        <dt className={t.textMuted}>Suasana</dt>
-                        <dd className="font-medium text-right">{cafe.noiseLevel}</dd>
-                      </div>
-                      <div className="flex justify-between gap-4">
-                        <dt className={t.textMuted}>Kursi & Meja</dt>
-                        <dd className="font-medium text-right">{cafe.seatingType}</dd>
-                      </div>
-                    </dl>
-
-                    <div className={'flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono mb-6 ' + t.textSecondary}>
-                      {cafe.hasMushola && <span>+ Mushola</span>}
-                      {cafe.is24Hours && <span>+ 24 Jam</span>}
-                      {cafe.hasMeetingRoom && <span>+ Meeting Room</span>}
-                      {cafe.hasSpaciousParking && <span>+ Parkir Luas</span>}
-                    </div>
-                  </div>
-
-                  <div className={'flex flex-wrap items-center justify-between gap-2 pt-3 border-t text-xs ' + t.borderSubtle}>
-                    <span className={t.textSecondary}>
-                      Mulai <strong className={'font-semibold ' + (isDark ? 'text-[#F3EFE6]' : 'text-[#1C1917]')}>Rp {cafe.minDrinkPrice.toLocaleString('id-ID')}</strong>
-                    </span>
-
-                    <div className="flex items-center gap-3 font-mono text-[11px]">
-                      <button
-                        type="button"
-                        onClick={() => handleCopyMeetingInfo(cafe)}
-                        className={'inline-flex items-center gap-1 cursor-pointer ' + t.textMuted + ' hover:' + (isDark ? 'text-[#F3EFE6]' : 'text-[#1C1917]')}
-                        title="Salin ringkasan untuk grup tim"
-                      >
-                        {copiedId === cafe.id ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                        <span>{copiedId === cafe.id ? 'Tersalin' : 'Salin Info'}</span>
-                      </button>
-
                       <Link
                         href={'/cafe/' + cafe.id}
-                        className={'underline underline-offset-4 inline-flex items-center gap-1 ' + (isDark ? 'hover:text-[#F59E0B]' : 'hover:text-[#B45309]')}
+                        className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:text-amber-600"
                       >
-                        <MessageSquare className="h-3 w-3" />
-                        <span>Catatan ({reviewCount})</span>
-                        <ArrowUpRight className="h-3 w-3" />
+                        Catatan ({reviewCount}) ↗
                       </Link>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
         )}
       </main>
 
@@ -1398,4 +1450,5 @@ export default function LocalWorkPage() {
     </div>
   );
 }
+
 
