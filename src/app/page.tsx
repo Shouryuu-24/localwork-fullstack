@@ -844,7 +844,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                       {showMoreCities && (
                         <div
                           className={
-                            'absolute right-0 mt-2 z-40 w-60 max-w-[calc(100vw-2rem)] rounded-xl border p-2 shadow-xl grid grid-cols-2 gap-1 ' +
+                            'absolute left-0 sm:left-auto sm:right-0 mt-2 z-40 w-60 max-w-[calc(100vw-2rem)] rounded-xl border p-2 shadow-xl grid grid-cols-2 gap-1 ' +
                             t.borderSubtle + ' ' +
                             (isDark ? 'bg-[#141311]' : 'bg-[#F6F3EC]')
                           }
