@@ -94,6 +94,30 @@ function CafeDetailContent() {
   const [workComfort, setWorkComfort] = useState('Nyaman untuk fokus');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [reviewImage, setReviewImage] = useState<string | null>(null);
+
+  function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 800;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          setReviewImage(canvas.toDataURL('image/jpeg', 0.72));
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
   const [checkInCount, setCheckInCount] = useState(0);
   const [checkInList, setCheckInList] = useState<Array<{ id: string; userName: string; status: string }>>([]);
   const [checkingIn, setCheckingIn] = useState(false);
@@ -192,6 +216,7 @@ function CafeDetailContent() {
           comment: comment.trim(),
           testedWifi: testedWifi.trim() ? Number(testedWifi) : null,
           workComfort,
+          imageUrl: reviewImage,
         }),
       });
       const data = await res.json();
@@ -208,6 +233,7 @@ function CafeDetailContent() {
           reviews: [data.review, ...cafe.reviews],
         });
         setComment('');
+        setReviewImage(null);
         setTestedWifi('');
       }
     } finally {
