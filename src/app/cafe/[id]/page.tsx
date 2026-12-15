@@ -1,4 +1,5 @@
 'use client';
+import CafeMap from '@/components/CafeMap';
 
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -474,6 +475,24 @@ function CafeDetailContent() {
                   <p className={`text-sm leading-relaxed ${t.textSecondary}`}>{rev.comment}</p>
                 </article>
               ))}
+            </div>
+          )}
+                  {typeof cafe.lat === 'number' && typeof cafe.lng === 'number' && (
+            <div className="mt-6 rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                  📍 Lokasi & Navigasi Lapangan
+                </span>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${cafe.lat},${cafe.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition"
+                >
+                  🧭 Buka Rute di Google Maps
+                </a>
+              </div>
+              <CafeMap cafes={[cafe as never]} onSelectCafe={() => {}} />
             </div>
           )}
         </section>
