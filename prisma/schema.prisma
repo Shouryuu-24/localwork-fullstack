@@ -51,7 +51,8 @@ model Cafe {
 
 model Review {
   id           String   @id @default(cuid())
-  comment      String   @db.Text
+  comment      String
+  vibeCheck   String   @default("Sedang — nyaman buat kerja")   @db.Text
   testedWifi   Int?
   workComfort  String   @default("Nyaman untuk fokus")
   createdAt    DateTime @default(now())

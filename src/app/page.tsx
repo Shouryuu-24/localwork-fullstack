@@ -156,6 +156,64 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [detailCafe, setDetailCafe] = useState<Cafe | null>(null);
   const [showMoreCities, setShowMoreCities] = useState(false);
+  const [cafeReviews, setCafeReviews] = useState<Array<{ id: string; comment: string; testedWifi: number | null; vibeCheck: string; createdAt: string; user: { id: string; name: string } }>>([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewVibe, setReviewVibe] = useState('Sedang — nyaman buat kerja');
+  const [reviewWifi, setReviewWifi] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!detailCafe) {
+      setCafeReviews([]);
+      setReviewFeedback(null);
+      return;
+    }
+    let cancelled = false;
+    setLoadingReviews(true);
+    fetch('/api/cafes/' + detailCafe.id + '/reviews')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data.reviews)) setCafeReviews(data.reviews);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingReviews(false);
+      });
+    return () => { cancelled = true; };
+  }, [detailCafe]);
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detailCafe || !reviewComment.trim()) return;
+    setSubmittingReview(true);
+    setReviewFeedback(null);
+    try {
+      const res = await fetch('/api/cafes/' + detailCafe.id + '/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          comment: reviewComment.trim(),
+          vibeCheck: reviewVibe,
+          testedWifi: reviewWifi ? Number(reviewWifi) : null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReviewFeedback(data.error || 'Gagal mengirim ulasan.');
+      } else if (data.review) {
+        setCafeReviews((prev) => [data.review, ...prev]);
+        setReviewComment('');
+        setReviewWifi('');
+        setReviewFeedback('Catatan lapangan berhasil ditambahkan!');
+      }
+    } catch {
+      setReviewFeedback('Terjadi kesalahan jaringan.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -1249,6 +1307,84 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                 )}
               </div>
             </div>
+
+              {/* Live Vibe & Catatan Pengunjung */}
+              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Live Vibe & Catatan Pengunjung ({cafeReviews.length})
+                  </h4>
+                  {cafeReviews[0] && (
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                      Terbaru: {cafeReviews[0].vibeCheck}
+                    </span>
+                  )}
+                </div>
+
+                <form onSubmit={handleSubmitReview} className="space-y-2 rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50/60 dark:bg-zinc-900/60">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select
+                      value={reviewVibe}
+                      onChange={(e) => setReviewVibe(e.target.value)}
+                      className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
+                    >
+                      <option value="Sepi & fokus maksimal">Sepi & fokus maksimal</option>
+                      <option value="Sedang — nyaman buat kerja">Sedang — nyaman buat kerja</option>
+                      <option value="Ramai & hidup (butuh headset)">Ramai & hidup (butuh headset)</option>
+                      <option value="Penuh — colokan terbatas">Penuh — colokan terbatas</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={1}
+                      max={5000}
+                      placeholder="Speedtest WiFi Mbps (opsional)"
+                      value={reviewWifi}
+                      onChange={(e) => setReviewWifi(e.target.value)}
+                      className="rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      maxLength={350}
+                      placeholder="Tulis kondisi colokan, AC, atau suasana kerja sekarang..."
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      className="flex-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submittingReview || !reviewComment.trim()}
+                      className="rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-1.5 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                    >
+                      {submittingReview ? 'Kirim...' : 'Kirim'}
+                    </button>
+                  </div>
+                  {reviewFeedback && (
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400">{reviewFeedback}</p>
+                  )}
+                </form>
+
+                <div className="max-h-40 overflow-y-auto space-y-2 pr-1">
+                  {loadingReviews ? (
+                    <p className="text-xs text-zinc-500">Memuat catatan lapangan...</p>
+                  ) : cafeReviews.length === 0 ? (
+                    <p className="text-xs text-zinc-500">Belum ada laporan pengunjung. Jadilah yang pertama update suasana tempat ini!</p>
+                  ) : (
+                    cafeReviews.map((rev) => (
+                      <div key={rev.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-2.5 text-xs space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">{rev.user?.name || 'Pengunjung'}</span>
+                          <span className="text-[11px] text-zinc-500">
+                            {rev.vibeCheck}{rev.testedWifi ? ' • WiFi ' + rev.testedWifi + ' Mbps' : ''}
+                          </span>
+                        </div>
+                        <p className="text-zinc-700 dark:text-zinc-300">{rev.comment}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
               <a

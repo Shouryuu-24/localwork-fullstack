@@ -1,41 +1,39 @@
-﻿const rateMap = new Map<string, { count: number; resetAt: number }>();
-
-export function checkRateLimit(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  const record = rateMap.get(key);
-  if (!record || now > record.resetAt) {
-    rateMap.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-  if (record.count >= limit) return false;
-  record.count += 1;
-  return true;
-}
+export const ALLOWED_CITIES = [
+  'Jakarta',
+  'Bandung',
+  'Yogyakarta',
+  'Surabaya',
+  'Malang',
+  'Semarang',
+  'Denpasar',
+  'Medan',
+  'Makassar',
+  'Tangerang',
+  'Bekasi',
+  'Depok',
+  'Bogor',
+] as const;
 
 export function getClientIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return req.headers.get('x-real-ip') || 'unknown-ip';
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+  return 'unknown';
 }
 
-export function sanitizeText(input: unknown, maxLen = 500): string {
-  if (typeof input !== 'string') return '';
-  return input
-    .replace(/[<>]/g, '') // Cegah tag HTML/script (Anti-XSS)
-    .replace(/javascript:/gi, '')
-    .trim()
-    .slice(0, maxLen);
-}
-
-export async function verifyTurnstileToken(token: unknown, ip: string): Promise<boolean> {
-  if (typeof token !== 'string' || !token) return false;
-  const secret =
-    process.env.TURNSTILE_SECRET_KEY || '1x0000000000000000000000000000000AA';
+export async function verifyTurnstileToken(token?: string | null, ip?: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true;
+  if (!token || typeof token !== 'string') return false;
   try {
     const formData = new URLSearchParams();
     formData.append('secret', secret);
     formData.append('response', token);
-    if (ip && ip !== 'unknown-ip') formData.append('remoteip', ip);
+    if (ip && ip !== 'unknown') formData.append('remoteip', ip);
 
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -46,4 +44,40 @@ export async function verifyTurnstileToken(token: unknown, ip: string): Promise<
   } catch {
     return false;
   }
+}
+
+export function sanitizeText(val: unknown, maxLen = 200): string {
+  if (typeof val !== 'string') return '';
+  return val.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+export function sanitizeImageUrl(val: unknown): string | null {
+  if (typeof val !== 'string' || !val.trim()) return null;
+  const trimmed = val.trim();
+  if (trimmed.startsWith('data:image/')) {
+    return trimmed.length <= 2_500_000 ? trimmed : null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 1000);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+const rateMap = new Map<string, { count: number; resetAt: number }>();
+
+export function checkRateLimit(key: string, limit = 20, windowMs = 60_000): boolean {
+  const now = Date.now();
+  const entry = rateMap.get(key);
+  if (!entry || entry.resetAt < now) {
+    rateMap.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= limit) return false;
+  entry.count += 1;
+  return true;
 }

@@ -1,4 +1,4 @@
-import { checkRateLimit, getClientIp, sanitizeText } from '@/lib/security';
+import { ALLOWED_CITIES, sanitizeText, sanitizeImageUrl, checkRateLimit, getClientIp } from '@/lib/security';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
@@ -173,42 +173,67 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ip = getClientIp(req);
-  if (!checkRateLimit('cafes:' + ip, 8, 60_000)) {
-    return NextResponse.json({ error: 'Terlalu banyak permintaan. Tunggu sebentar.' }, { status: 429 });
-  }
   try {
     const session = await getSessionUser();
+    if (!session) {
+      return NextResponse.json({ error: 'Silakan login terlebih dahulu untuk menambah lokasi.' }, { status: 401 });
+    }
+
+    if (!checkRateLimit(`create-cafe:${session.userId}`, 10, 60_000)) {
+      return NextResponse.json({ error: 'Terlalu banyak permintaan. Coba lagi dalam 1 menit.' }, { status: 429 });
+    }
+
     const body = await req.json();
-    const rawImageUrl = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : '';
-    const validImageUrl =
-      rawImageUrl.startsWith('https://') ||
-      rawImageUrl.startsWith('http://') ||
-      (rawImageUrl.startsWith('data:image/') && rawImageUrl.length < 450000)
-        ? rawImageUrl
-        : null;
+    const name = sanitizeText(body.name, 100);
+    const city = sanitizeText(body.city, 40);
+    const area = sanitizeText(body.area, 100);
+
+    if (!name || name.length < 2) {
+      return NextResponse.json({ error: 'Nama tempat minimal 2 karakter.' }, { status: 400 });
+    }
+    if (!ALLOWED_CITIES.includes(city as (typeof ALLOWED_CITIES)[number])) {
+      return NextResponse.json({ error: 'Kota tidak valid. Pilih salah satu dari 13 kota yang tersedia.' }, { status: 400 });
+    }
+    if (!area || area.length < 2) {
+      return NextResponse.json({ error: 'Kawasan/alamat wajib diisi.' }, { status: 400 });
+    }
+
+    const wifiSpeedMbps = Math.min(Math.max(Number(body.wifiSpeedMbps) || 50, 1), 10000);
+    const minDrinkPrice = Math.min(Math.max(Number(body.minDrinkPrice) || 25000, 0), 1000000);
+    const openHour = Math.min(Math.max(Math.floor(Number(body.openHour) || 8), 0), 23);
+    const closeHour = Math.min(Math.max(Math.floor(Number(body.closeHour) || 22), 0), 24);
+    const lat = body.lat !== undefined && body.lat !== null && body.lat !== '' ? Number(body.lat) : null;
+    const lng = body.lng !== undefined && body.lng !== null && body.lng !== '' ? Number(body.lng) : null;
+
+    if (lat !== null && (Number.isNaN(lat) || lat < -90 || lat > 90)) {
+      return NextResponse.json({ error: 'Koordinat latitude tidak valid.' }, { status: 400 });
+    }
+    if (lng !== null && (Number.isNaN(lng) || lng < -180 || lng > 180)) {
+      return NextResponse.json({ error: 'Koordinat longitude tidak valid.' }, { status: 400 });
+    }
 
     const cafe = await prisma.cafe.create({
       data: {
-        name: String(body.name || '').trim(),
-        city: String(body.city || 'Jakarta').trim(),
-        area: String(body.area || '').trim(),
-        lat: body.lat != null && body.lat !== '' ? Number(body.lat) : null,
-        lng: body.lng != null && body.lng !== '' ? Number(body.lng) : null,
-        wifiSpeedMbps: Number(body.wifiSpeedMbps) || 50,
-        wifiProvider: String(body.wifiProvider || 'Fiber Optic').trim(),
-        powerOutlets: String(body.powerOutlets || 'Banyak di area indoor').trim(),
-        noiseLevel: String(body.noiseLevel || 'Tenang â€” fokus kerja').trim(),
-        seatingType: String(body.seatingType || 'Meja kerja & kursi kayu').trim(),
+        name,
+        city,
+        area,
+        imageUrl: sanitizeImageUrl(body.imageUrl),
+        lat,
+        lng,
+        wifiSpeedMbps,
+        wifiProvider: sanitizeText(body.wifiProvider || 'Fiber Optic', 60),
+        powerOutlets: sanitizeText(body.powerOutlets || 'Banyak di area indoor', 80),
+        noiseLevel: sanitizeText(body.noiseLevel || 'Tenang — fokus kerja', 80),
+        seatingType: sanitizeText(body.seatingType || 'Meja kerja & kursi kayu', 80),
         hasMushola: Boolean(body.hasMushola),
         is24Hours: Boolean(body.is24Hours),
         hasMeetingRoom: Boolean(body.hasMeetingRoom),
         hasSpaciousParking: Boolean(body.hasSpaciousParking),
-        minDrinkPrice: Number(body.minDrinkPrice) || 25000,
-        openHour: body.is24Hours ? 0 : (Number(body.openHour) || 8),
-        closeHour: body.is24Hours ? 24 : (Number(body.closeHour) || 22),
+        minDrinkPrice,
+        openHour: body.is24Hours ? 0 : openHour,
+        closeHour: body.is24Hours ? 24 : closeHour,
         lastVerified: 'Baru saja',
-        addedById: session?.userId || null,
+        addedById: session.userId,
       },
       include: {
         addedBy: { select: { id: true, name: true } },
@@ -222,5 +247,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Gagal menyimpan lokasi' }, { status: 500 });
   }
 }
-
-
