@@ -24,3 +24,5 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.dark-osm-tiles { filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(92%); }

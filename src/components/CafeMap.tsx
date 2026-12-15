@@ -99,7 +99,8 @@ export default function CafeMap({
     const map = L.map(mapRef.current).setView(firstCoords, cafes.length > 1 ? 6 : 13);
     instanceRef.current = map;
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      className: 'dark-osm-tiles',
       attribution: "&copy; OpenStreetMap &copy; CARTO",
       maxZoom: 19,
     }).addTo(map);
