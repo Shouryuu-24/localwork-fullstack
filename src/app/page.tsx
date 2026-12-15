@@ -155,6 +155,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
   const router = useRouter();
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [detailCafe, setDetailCafe] = useState<Cafe | null>(null);
+  const [showMoreCities, setShowMoreCities] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -795,8 +796,8 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                 <span>{locating ? 'Mendeteksi...' : sortByNearest ? 'Terdekat Aktif' : 'Terdekat Saya'}</span>
               </button>
 
-              {['Semua', 'Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Malang', 'Semarang', 'Denpasar', 'Medan', 'Makassar', 'Tangerang', 'Bekasi', 'Depok', 'Bogor'].map((city) => {
-                const active = selectedCity === city && !sortByNearest;
+              {['Semua', 'Jakarta', 'Bandung', 'Yogyakarta'].map((city) => {
+                const active = !sortByNearest && selectedCity === city;
                 return (
                   <button
                     key={city}
@@ -804,6 +805,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                     onClick={() => {
                       setSelectedCity(city);
                       setSortByNearest(false);
+                      setShowMoreCities(false);
                     }}
                     className={
                       'px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ' +
@@ -818,6 +820,65 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                   </button>
                 );
               })}
+              <div className="relative">
+                {(() => {
+                  const extraCities = ['Surabaya', 'Malang', 'Semarang', 'Denpasar', 'Medan', 'Makassar', 'Tangerang', 'Bekasi', 'Depok', 'Bogor'];
+                  const isExtraActive = !sortByNearest && extraCities.includes(selectedCity);
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setShowMoreCities((prev) => !prev)}
+                        className={
+                          'px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border ' +
+                          t.borderSubtle + ' ' +
+                          (isExtraActive
+                            ? isDark
+                              ? 'bg-[#F3EFE6] text-[#141311]'
+                              : 'bg-[#1C1917] text-[#F6F3EC]'
+                            : t.textSecondary)
+                        }
+                      >
+                        {isExtraActive ? selectedCity + ' ▾' : 'Kota Lainnya ▾'}
+                      </button>
+                      {showMoreCities && (
+                        <div
+                          className={
+                            'absolute left-0 mt-2 z-40 w-64 rounded-xl border p-2 shadow-xl grid grid-cols-2 gap-1 ' +
+                            t.borderSubtle + ' ' +
+                            (isDark ? 'bg-[#141311]' : 'bg-[#F6F3EC]')
+                          }
+                        >
+                          {extraCities.map((city) => {
+                            const active = !sortByNearest && selectedCity === city;
+                            return (
+                              <button
+                                key={city}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedCity(city);
+                                  setSortByNearest(false);
+                                  setShowMoreCities(false);
+                                }}
+                                className={
+                                  'px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors cursor-pointer ' +
+                                  (active
+                                    ? isDark
+                                      ? 'bg-[#F3EFE6] text-[#141311]'
+                                      : 'bg-[#1C1917] text-[#F6F3EC]'
+                                    : t.textSecondary + ' hover:opacity-80')
+                                }
+                              >
+                                {city}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
             </div>
           </div>
         </section>
