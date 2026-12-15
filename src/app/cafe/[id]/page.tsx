@@ -570,7 +570,9 @@ function CafeDetailContent() {
                   🧭 Buka Rute di Google Maps
                 </a>
               </div>
-              <CafeMap cafes={[cafe as never]} onSelectCafe={() => {}} />
+                            <div className="max-h-56 overflow-hidden rounded-xl border border-zinc-800 [&_.leaflet-container]:!h-52">
+                <CafeMap cafes={[cafe as never]} onSelectCafe={() => {}} />
+              </div>
             </div>
           )}
         </section>
