@@ -3,6 +3,35 @@ import { prisma } from '@/lib/prisma';
 import { getSessionUser } from '@/lib/auth';
 import { ALLOWED_CITIES, sanitizeText, sanitizeImageUrl, checkRateLimit } from '@/lib/security';
 
+export async function GET(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await context.params;
+    const cafe = await prisma.cafe.findUnique({
+      where: { id },
+      include: {
+        addedBy: { select: { id: true, name: true } },
+        reviews: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            user: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+
+    if (!cafe) {
+      return NextResponse.json({ error: 'Lokasi tidak ditemukan.' }, { status: 404 });
+    }
+
+    return NextResponse.json({ cafe });
+  } catch (err) {
+    console.error('GET /api/cafes/[id] error:', err);
+    return NextResponse.json({ error: 'Gagal memuat detail lokasi.' }, { status: 500 });
+  }
+}
 export async function PUT(
   req: Request,
   context: { params: Promise<{ id: string }> }
