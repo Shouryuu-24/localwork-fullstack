@@ -44,25 +44,27 @@ model Cafe {
   lastVerified       String   @default("Baru saja")
   createdAt          DateTime @default(now())
 
-  addedById          String?
-  addedBy            User?    @relation(fields: [addedById], references: [id], onDelete: SetNull)
-  reviews            Review[]
+  addedById    String?
+  addedBy      User?         @relation(fields: [addedById], references: [id], onDelete: SetNull)
+  reviews      Review[]
+  cafeCheckIns CafeCheckIn[]
 }
 
 model Review {
-  id           String   @id @default(cuid())
-  comment      String
+  id          String   @id @default(cuid())
+  comment     String
   upvotedBy   String[] @default([])
-  vibeCheck   String   @default("Sedang — nyaman buat kerja")   @db.Text
-  testedWifi   Int?
-  workComfort  String   @default("Nyaman untuk fokus")
-  createdAt    DateTime @default(now())
+  vibeCheck   String   @default("Sedang — nyaman buat kerja") @db.Text
+  testedWifi  Int?
+  workComfort String   @default("Nyaman untuk fokus")
+  createdAt   DateTime @default(now())
 
-  cafeId       String
-  cafe         Cafe     @relation(fields: [cafeId], references: [id], onDelete: Cascade)
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cafeId String
+  cafe   Cafe   @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
 model CafeReport {
   id        String   @id @default(cuid())
   cafeId    String
@@ -71,4 +73,17 @@ model CafeReport {
   details   String   @default("")
   status    String   @default("OPEN")
   createdAt DateTime @default(now())
+}
+
+model CafeCheckIn {
+  id        String   @id @default(cuid())
+  cafeId    String
+  userId    String
+  userName  String
+  status    String   @default("Sedang WFC di sini")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  cafe      Cafe     @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+
+  @@index([cafeId, expiresAt])
 }

@@ -94,6 +94,31 @@ function CafeDetailContent() {
   const [workComfort, setWorkComfort] = useState('Nyaman untuk fokus');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [checkInCount, setCheckInCount] = useState(0);
+  const [checkInList, setCheckInList] = useState<Array<{ id: string; userName: string; status: string }>>([]);
+  const [checkingIn, setCheckingIn] = useState(false);
+
+  async function handleCheckIn(action: 'checkin' | 'checkout' = 'checkin') {
+    if (!currentUser) {
+      alert('Login dulu untuk melakukan Check-In WFC!');
+      return;
+    }
+    setCheckingIn(true);
+    try {
+      const res = await fetch(`/api/cafes/${params.id}/checkin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, status: 'Sedang WFC di sini' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCheckInCount(data.count || 0);
+        setCheckInList(data.checkIns || []);
+      }
+    } finally {
+      setCheckingIn(false);
+    }
+  }
 
   useEffect(() => {
     async function load() {
@@ -105,6 +130,12 @@ function CafeDetailContent() {
         const cafeData = await cafeRes.json();
         const meData = await meRes.json();
         if (cafeData.cafe) setCafe(cafeData.cafe);
+        const ciRes = await fetch(`/api/cafes/${params.id}/checkin`);
+        if (ciRes.ok) {
+          const ciData = await ciRes.json();
+          setCheckInCount(ciData.count || 0);
+          setCheckInList(ciData.checkIns || []);
+        }
         if (meData.user) setCurrentUser(meData.user);
       } finally {
         setLoading(false);
@@ -477,7 +508,28 @@ function CafeDetailContent() {
               ))}
             </div>
           )}
-                  {typeof cafe.lat === 'number' && typeof cafe.lng === 'number' && (
+                  <div className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
+                🟢 LIVE WORK SESSION ({checkInCount} ORANG SEDANG WFC)
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">
+                {checkInList.length > 0
+                  ? `Aktif sekarang: ${checkInList.map((c) => c.userName).join(', ')}`
+                  : 'Belum ada yang check-in dalam 3 jam terakhir. Jadi yang pertama!'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={checkingIn}
+              onClick={() => handleCheckIn('checkin')}
+              className="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 transition cursor-pointer disabled:opacity-50"
+            >
+              {checkingIn ? 'Memproses...' : '💻 Check-In WFC di Sini'}
+            </button>
+          </div>
+
+          {typeof cafe.lat === 'number' && typeof cafe.lng === 'number' && (
             <div className="mt-6 rounded-2xl border border-zinc-800/80 bg-zinc-950/60 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
