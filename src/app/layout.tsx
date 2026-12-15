@@ -13,8 +13,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'LocalWork — Indeks Ruang Kerja & Kafe',
-  description: 'Direktori kafe untuk kerja fokus dan rapat tim dengan verifikasi kecepatan WiFi, colokan listrik, dan jarak terdekat.',
+  metadataBase: new URL('https://localwork-fullstack.vercel.app'),
+  title: {
+    default: 'LOCALWORK. — Indeks Ruang Kerja & Kafe Indonesia',
+    template: '%s | LOCALWORK.',
+  },
+  description: 'Direktori kafe & ruang kerja di 13 kota Indonesia dengan verifikasi kecepatan WiFi, colokan listrik, suasana terkini (Live Vibe), dan jarak terdekat.',
+  manifest: '/manifest.json',
+  icons: {
+    icon: '/icon.svg',
+    apple: '/icon.svg',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'id_ID',
+    url: 'https://localwork-fullstack.vercel.app',
+    siteName: 'LOCALWORK.',
+    title: 'LOCALWORK. — Indeks Ruang Kerja & Kafe',
+    description: 'Cek kecepatan WiFi, ketersediaan colokan, dan suasana kafe real-time sebelum kerja.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'LOCALWORK. — Indeks Ruang Kerja & Kafe',
+    description: 'Cek kecepatan WiFi, ketersediaan colokan, dan suasana kafe real-time sebelum kerja.',
+  },
+};
+
+export const viewport = {
+  themeColor: '#0a0a0a',
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">{children}<script dangerouslySetInnerHTML={{ __html: "if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }" }} /></body>
     </html>
   );
 }

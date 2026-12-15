@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useRef } from 'react';
+import CafeMap from '@/components/CafeMap';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -156,13 +157,58 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [detailCafe, setDetailCafe] = useState<Cafe | null>(null);
   const [showMoreCities, setShowMoreCities] = useState(false);
-  const [cafeReviews, setCafeReviews] = useState<Array<{ id: string; comment: string; testedWifi: number | null; vibeCheck: string; createdAt: string; user: { id: string; name: string } }>>([]);
+  const [cafeReviews, setCafeReviews] = useState<Array<{ id: string; comment: string; testedWifi: number | null; vibeCheck: string; upvotedBy?: string[]; createdAt: string; user: { id: string; name: string } }>>([]);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [reviewComment, setReviewComment] = useState('');
   const [reviewVibe, setReviewVibe] = useState('Sedang — nyaman buat kerja');
   const [reviewWifi, setReviewWifi] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
-  const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+    const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+  const [showMapView, setShowMapView] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('Kecepatan WiFi Berubah');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportStatus, setReportStatus] = useState('');
+  const [submittingReport, setSubmittingReport] = useState(false);
+
+  async function handleUpvoteReview(reviewId: string) {
+    if (!user || user.id === 'guest') {
+      alert('Login dulu untuk mengonfirmasi keakuratan ulasan.');
+      return;
+    }
+    const res = await fetch('/api/reviews/' + reviewId + '/upvote', { method: 'POST' });
+    if (res.ok) {
+      const data = await res.json();
+      setCafeReviews((prev) =>
+        prev.map((r) => (r.id === reviewId ? { ...r, upvotedBy: data.upvotedBy } : r))
+      );
+    }
+  }
+
+  async function handleSendReport(cafeId: string) {
+    if (!user || user.id === 'guest') {
+      alert('Login dulu untuk mengirim laporan pembaruan data.');
+      return;
+    }
+    setSubmittingReport(true);
+    setReportStatus('');
+    try {
+      const res = await fetch('/api/cafes/' + cafeId + '/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reportReason, details: reportDetails }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setReportStatus(data.message || 'Laporan terkirim!');
+        setReportDetails('');
+      } else {
+        setReportStatus(data.error || 'Gagal mengirim laporan.');
+      }
+    } finally {
+      setSubmittingReport(false);
+    }
+  }
 
   useEffect(() => {
     if (!detailCafe) {
@@ -1308,6 +1354,41 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
               </div>
             </div>
 
+                            {/* Laporan Pembaruan Data Komunitas */}
+              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+                  Laporkan Perubahan Data / Tutup
+                </span>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <select
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value)}
+                    className="border border-zinc-300 dark:border-zinc-700 bg-transparent px-2.5 py-1.5 text-xs rounded"
+                  >
+                    <option value="Kecepatan WiFi Berubah" className="bg-zinc-900 text-white">Kecepatan WiFi Berubah</option>
+                    <option value="Jam Buka Tidak Sesuai" className="bg-zinc-900 text-white">Jam Buka Tidak Sesuai</option>
+                    <option value="Harga / Fasilitas Berubah" className="bg-zinc-900 text-white">Harga / Fasilitas Berubah</option>
+                    <option value="Tutup Permanen / Sementara" className="bg-zinc-900 text-white">Tutup Permanen / Sementara</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                    placeholder="Keterangan singkat (opsional)..."
+                    className="flex-1 border border-zinc-300 dark:border-zinc-700 bg-transparent px-2.5 py-1.5 text-xs rounded"
+                  />
+                  <button
+                    type="button"
+                    disabled={submittingReport}
+                    onClick={() => detailCafe && handleSendReport(detailCafe.id)}
+                    className="border border-zinc-600 px-3 py-1.5 text-xs font-medium hover:border-amber-500 hover:text-amber-400 transition-colors cursor-pointer"
+                  >
+                    {submittingReport ? 'Mengirim...' : 'Laporkan'}
+                  </button>
+                </div>
+                {reportStatus && <p className="text-[11px] text-amber-400">{reportStatus}</p>}
+              </div>
+
               {/* Live Vibe & Catatan Pengunjung */}
               <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex items-center justify-between">
@@ -1379,7 +1460,16 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                             {rev.vibeCheck}{rev.testedWifi ? ' • WiFi ' + rev.testedWifi + ' Mbps' : ''}
                           </span>
                         </div>
-                        <p className="text-zinc-700 dark:text-zinc-300">{rev.comment}</p>
+                                            <p className="text-zinc-700 dark:text-zinc-300">{rev.comment}</p>
+                    <div className="mt-1.5 flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => handleUpvoteReview(rev.id)}
+                        className={'inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border transition-colors cursor-pointer ' + (user && rev.upvotedBy?.includes(user.id) ? 'border-amber-500/60 bg-amber-500/15 text-amber-400 font-semibold' : 'border-zinc-700 text-zinc-400 hover:text-zinc-200')}
+                      >
+                        ▲ Akurat! ({rev.upvotedBy?.length || 0})
+                      </button>
+                    </div>
                       </div>
                     ))
                   )}
@@ -1876,8 +1966,70 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
           </div>
         </div>
       )}
+      {isProfileOpen && user && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between border-b border-zinc-800 pb-4">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Profil Kontributor</div>
+                <h3 className="text-xl font-bold mt-0.5">{user.name}</h3>
+                <p className="text-xs text-zinc-400">{user.email}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsProfileOpen(false)}
+                className="rounded-lg border border-zinc-700 px-2.5 py-1 text-xs text-zinc-400 hover:text-white cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+                <div className="text-2xl font-bold text-amber-400">
+                  {cafes.filter((c) => c.addedById === user.id).length}
+                </div>
+                <div className="text-[11px] text-zinc-400 mt-0.5">Lokasi Ditambahkan</div>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+                <div className="text-2xl font-bold text-emerald-400">
+                  {user.savedIds.filter((id) => cafes.some((c) => c.id === id)).length}
+                </div>
+                <div className="text-[11px] text-zinc-400 mt-0.5">Lokasi Disimpan</div>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3">
+                <div className="text-sm font-bold text-white pt-1.5">
+                  {cafes.filter((c) => c.addedById === user.id).length >= 3 ? 'Scout Pro' : 'Local Scout'}
+                </div>
+                <div className="text-[11px] text-zinc-400 mt-1">Badge Aktif</div>
+              </div>
+            </div>
+
+            <div className="space-y-2 max-h-52 overflow-y-auto">
+              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Kafe Kontribusimu</div>
+              {cafes.filter((c) => c.addedById === user.id).length === 0 ? (
+                <p className="text-xs text-zinc-500">Belum ada lokasi yang kamu tambahkan. Klik "+ Kirim Lokasi" untuk mulai berkontribusi!</p>
+              ) : (
+                cafes
+                  .filter((c) => c.addedById === user.id)
+                  .map((c) => (
+                    <div
+                      key={c.id}
+                      onClick={() => {
+                        setIsProfileOpen(false);
+                        setDetailCafe(c);
+                      }}
+                      className="flex items-center justify-between rounded-lg border border-zinc-800 px-3 py-2 text-xs hover:border-amber-500/50 cursor-pointer"
+                    >
+                      <span className="font-medium text-zinc-200">{c.name}</span>
+                      <span className="text-zinc-400">{c.city} • {(c as unknown as { wifi?: number; wifiSpeed?: number }).wifiSpeed ?? (c as unknown as { wifi?: number }).wifi ?? '-'} Mbps</span>
+                    </div>
+                  ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
-

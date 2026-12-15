@@ -52,6 +52,7 @@ model Cafe {
 model Review {
   id           String   @id @default(cuid())
   comment      String
+  upvotedBy   String[] @default([])
   vibeCheck   String   @default("Sedang — nyaman buat kerja")   @db.Text
   testedWifi   Int?
   workComfort  String   @default("Nyaman untuk fokus")
@@ -61,4 +62,13 @@ model Review {
   cafe         Cafe     @relation(fields: [cafeId], references: [id], onDelete: Cascade)
   userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+model CafeReport {
+  id        String   @id @default(cuid())
+  cafeId    String
+  userId    String
+  reason    String
+  details   String   @default("")
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
 }
