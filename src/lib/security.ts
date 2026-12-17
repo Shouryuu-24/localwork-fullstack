@@ -54,7 +54,9 @@ export function sanitizeText(val: unknown, maxLen = 200): string {
 export function sanitizeImageUrl(val: unknown): string | null {
   if (typeof val !== 'string' || !val.trim()) return null;
   const trimmed = val.trim();
-  if (trimmed.startsWith('data:image/')) {
+  if (trimmed.startsWith('data:')) {
+    const allowedDataRe = /^data:image\/(jpeg|jpg|png|webp);base64,/i;
+    if (!allowedDataRe.test(trimmed)) return null;
     return trimmed.length <= 2_500_000 ? trimmed : null;
   }
   try {
