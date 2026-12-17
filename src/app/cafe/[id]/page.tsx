@@ -95,6 +95,7 @@ function CafeDetailContent() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [reviewImage, setReviewImage] = useState<string | null>(null);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -586,7 +587,7 @@ export default function CafeDetailPage() {
       fallback={
         <div className="min-h-screen flex items-center justify-center font-mono text-xs uppercase tracking-widest opacity-60">
           Memuat catatan lapangan...
-        </div>
+</div>
       }
     >
       <CafeDetailContent />
