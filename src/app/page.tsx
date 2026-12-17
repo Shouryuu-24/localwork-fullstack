@@ -1156,7 +1156,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                                 {cafe.name}
                               </h2>
                             </Link>
-                            <p className={'text-xs mt-1 ' + t.textSecondary}>{cafe.area}</p>
+                            <p className={'text-xs mt-1 ' + t.textSecondary}>{cafe.area} {typeof cafe.distanceKm === 'number' && <span className="ml-1.5 inline-flex items-center rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-400">📍 {cafe.distanceKm.toFixed(1)} km</span>}</p>
                           </div>
 
                           {isOwner && (

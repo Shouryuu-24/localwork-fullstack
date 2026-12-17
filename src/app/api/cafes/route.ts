@@ -202,8 +202,8 @@ export async function POST(req: Request) {
     const minDrinkPrice = Math.min(Math.max(Number(body.minDrinkPrice) || 25000, 0), 1000000);
     const openHour = Math.min(Math.max(Math.floor(Number(body.openHour) || 8), 0), 23);
     const closeHour = Math.min(Math.max(Math.floor(Number(body.closeHour) || 22), 0), 24);
-    const lat = body.lat !== undefined && body.lat !== null && body.lat !== '' ? Number(body.lat) : null;
-    const lng = body.lng !== undefined && body.lng !== null && body.lng !== '' ? Number(body.lng) : null;
+    const lat = body.lat !== undefined && body.lat !== null && body.lat !== '' ? (body.lat === '' || body.lat === null || body.lat === undefined ? null : Number(body.lat)) : null;
+    const lng = body.lng !== undefined && body.lng !== null && body.lng !== '' ? (body.lng === '' || body.lng === null || body.lng === undefined ? null : Number(body.lng)) : null;
 
     if (lat !== null && (Number.isNaN(lat) || lat < -90 || lat > 90)) {
       return NextResponse.json({ error: 'Koordinat latitude tidak valid.' }, { status: 400 });
