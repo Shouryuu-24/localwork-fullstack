@@ -61,10 +61,11 @@ export function sanitizeImageUrl(val: unknown): string | null {
   }
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return parsed.toString().slice(0, 1000);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    if (/\.(txt|html|htm|js|mjs|json|csv|xml|pdf|zip|exe)$/i.test(parsed.pathname)) {
+      return null;
     }
-    return null;
+    return parsed.toString().slice(0, 1000);
   } catch {
     return null;
   }
