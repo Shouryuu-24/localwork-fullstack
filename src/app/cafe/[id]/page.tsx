@@ -390,7 +390,7 @@ function CafeDetailContent() {
         </section>
 
         {/* Fasilitas & Jam */}
-        <section className={`border p-5 mb-12 flex flex-wrap items-center justify-between gap-4 ${t.borderGrid} ${t.cardBg}`}>
+        <section className={`border p-5 mb-12 flex flex-wrap items-center justify-between gap-4 ${t.borderGrid} ${t.cardBg} backdrop-blur-sm`}>
           <div className="flex flex-wrap gap-3 text-xs font-mono">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" />
@@ -420,7 +420,7 @@ function CafeDetailContent() {
             </span>
           </div>
 
-          <form onSubmit={handleReviewSubmit} className={`border p-5 sm:p-6 mb-8 space-y-4 ${t.borderGrid} ${t.cardBg}`}>
+          <form onSubmit={handleReviewSubmit} className={`border p-5 sm:p-6 mb-8 space-y-4 ${t.borderGrid} ${t.cardBg} backdrop-blur-sm`}>
             <p className="text-xs font-mono uppercase tracking-wider">
               {currentUser ? `Tulis catatan sebagai ${currentUser.name}` : 'Masuk untuk menulis catatan lapangan'}
             </p>
