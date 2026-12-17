@@ -1871,36 +1871,18 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                 />
               </div>
 
-              <div className={'border p-3 ' + t.borderSubtle + ' ' + (isDark ? 'bg-[#1F1D1A]' : 'bg-white/60')}>
-                <div className="flex items-center justify-between mb-2">
-                  <span className={'text-[11px] font-mono uppercase flex items-center gap-1 ' + t.textSecondary}>
-                    <MapPin className="h-3 w-3" /> Koordinat GPS (Agar muncul di Terdekat)
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleFillCurrentGpsForCafe}
-                    disabled={gettingCafeGps}
-                    className={'text-[11px] font-semibold underline cursor-pointer ' + t.accentText}
-                  >
-                    {gettingCafeGps ? 'Mengambil GPS...' : 'Gunakan Lokasi Saya Saat Ini'}
-                  </button>
+              <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-medium text-zinc-300">Lokasi Terdekat (Opsional)</p>
+                  <p className="text-[11px] text-zinc-500">Boleh dikosongkan — tetap bisa disimpan tanpa koordinat GPS.</p>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Latitude (-6.2383)"
-                    value={cafeForm.lat}
-                    onChange={(e) => setCafeForm({ ...cafeForm, lat: e.target.value })}
-                    className={'w-full border px-2.5 py-1.5 text-xs focus:outline-none ' + t.borderInput + ' ' + t.inputBg}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Longitude (106.8115)"
-                    value={cafeForm.lng}
-                    onChange={(e) => setCafeForm({ ...cafeForm, lng: e.target.value })}
-                    className={'w-full border px-2.5 py-1.5 text-xs focus:outline-none ' + t.borderInput + ' ' + t.inputBg}
-                  />
-                </div>
+                <button
+                  type="button"
+                  onClick={handleFillCurrentGpsForCafe}
+                  className="rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-400 hover:bg-amber-500/20 transition cursor-pointer"
+                >
+                  {gettingCafeGps ? 'Mengambil GPS...' : 'Gunakan Lokasi Saya'}
+                </button>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
