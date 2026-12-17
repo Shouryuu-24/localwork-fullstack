@@ -1261,7 +1261,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                       <div>
                         <span className={t.textMuted}>Mulai </span>
                         <span className="font-semibold">
-                          Rp {Number((cafe as Record<string, unknown>).minOrderRp ?? (cafe as Record<string, unknown>).minSpendRp ?? 0).toLocaleString('id-ID')}
+                          Rp {Number(cafe.minDrinkPrice ?? 0).toLocaleString('id-ID')}
                         </span>
                       </div>
                       <Link
