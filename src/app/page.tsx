@@ -1696,6 +1696,65 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                   </div>
                 </div>
 
+                {(() => {
+                  const addedCount = 0;
+                  const savedCount = Array.isArray(onlySaved) ? onlySaved.length : 0;
+                  const totalXp = addedCount * 30 + savedCount * 10;
+                  const level =
+                    totalXp >= 150 ? 'Legend' :
+                    totalXp >= 80 ? 'Scout Pro' :
+                    totalXp >= 30 ? 'Local Scout' : 'Pemula';
+                  const nextXp =
+                    totalXp >= 150 ? 200 :
+                    totalXp >= 80 ? 150 :
+                    totalXp >= 30 ? 80 : 30;
+                  const progressPct = Math.min(100, Math.round((totalXp / nextXp) * 100));
+                  const badges = [
+                    ...(addedCount >= 1 ? ['📍 Penemu Lokasi'] : []),
+                    ...(addedCount >= 3 ? ['🧭 Kontributor Aktif'] : []),
+                    ...(savedCount >= 1 ? ['🔖 Kolektor Spot'] : []),
+                    ...(savedCount >= 5 ? ['⭐ Kurator Favorit'] : []),
+                    ...(totalXp >= 80 ? ['🔥 Scout Pro'] : []),
+                  ];
+                  return (
+                    <div className="mb-4 rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                          PROGRES LEVEL
+                        </span>
+                        <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
+                          {level} • {totalXp} XP
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300"
+                          style={{ width: progressPct + '%' }}
+                        />
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between text-[10px] text-zinc-500">
+                        <span>{addedCount} lokasi • {savedCount} tersimpan</span>
+                        <span>{totalXp}/{nextXp} XP ke level berikutnya</span>
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {badges.length > 0 ? (
+                          badges.map((b) => (
+                            <span
+                              key={b}
+                              className="inline-flex items-center rounded border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 text-[10px] font-medium text-zinc-200"
+                            >
+                              {b}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-[10px] text-zinc-500">
+                            Simpan atau tambahkan lokasi untuk membuka achievement pertamamu.
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
                 <div>
                   <label className={'block text-xs font-mono uppercase mb-1 ' + t.textSecondary}>Nama Lengkap *</label>
                   <input
