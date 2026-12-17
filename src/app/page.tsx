@@ -827,7 +827,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
           {personalWallpaper && (personalWallpaper.startsWith('data:image/') || new RegExp('^https?://', 'i').test(personalWallpaper)) && (
             <div
-              className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
+              className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-300 ${themeMode === 'light' ? 'opacity-50 contrast-105 saturate-110' : 'opacity-30'}`}
               style={{ backgroundImage: `url("${personalWallpaper.replace(/"/g, '%22')}")` }}
             />
           )}
