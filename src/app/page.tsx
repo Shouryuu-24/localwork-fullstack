@@ -274,6 +274,48 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
 
   // Theme states
   const [themeMode, setThemeMode] = useState<ThemeMode>('system');
+
+  const [personalTheme, setPersonalTheme] = useState<'default' | 'sakura' | 'cyber' | 'sunset'>('default');
+  const [personalWallpaper, setPersonalWallpaper] = useState<string>('');
+
+  const personalThemeKey = user?.id ? `localwork_personal_theme_${user.id}` : null;
+
+  useEffect(() => {
+    if (!personalThemeKey) {
+      setPersonalTheme('default');
+      setPersonalWallpaper('');
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(personalThemeKey);
+      if (!raw) {
+        setPersonalTheme('default');
+        setPersonalWallpaper('');
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      const valid = ['default', 'sakura', 'cyber', 'sunset'].includes(parsed?.theme) ? parsed.theme : 'default';
+      const wp = typeof parsed?.wallpaper === 'string' && new RegExp('^https?://', 'i').test(parsed.wallpaper.trim()) ? parsed.wallpaper.trim() : '';
+      setPersonalTheme(valid);
+      setPersonalWallpaper(wp);
+    } catch {
+      setPersonalTheme('default');
+      setPersonalWallpaper('');
+    }
+  }, [personalThemeKey]);
+
+  const updatePersonalTheme = (nextTheme: 'default' | 'sakura' | 'cyber' | 'sunset', nextWallpaper: string) => {
+    setPersonalTheme(nextTheme);
+    setPersonalWallpaper(nextWallpaper);
+    if (!personalThemeKey) return;
+    try {
+      const safeWp = new RegExp('^https?://', 'i').test(nextWallpaper.trim()) ? nextWallpaper.trim() : '';
+      localStorage.setItem(personalThemeKey, JSON.stringify({ theme: nextTheme, wallpaper: safeWp }));
+    } catch {
+      // ignore storage quota errors
+    }
+  };
+
   const [systemPrefersDark, setSystemPrefersDark] = useState(false);
 
   // Filter & Geolocation states
@@ -754,6 +796,25 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
 
   return (
     <div className={'min-h-screen overflow-x-hidden transition-colors duration-200 ' + t.page}>
+      {user && (personalTheme !== 'default' || personalWallpaper) && (
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+          {personalWallpaper && new RegExp('^https?://', 'i').test(personalWallpaper) && (
+            <div
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
+              style={{ backgroundImage: `url("${personalWallpaper.replace(/"/g, '%22')}")` }}
+            />
+          )}
+          {personalTheme === 'sakura' && (
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(244,114,182,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(192,132,252,0.18),transparent_55%)]" />
+          )}
+          {personalTheme === 'cyber' && (
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(232,121,249,0.20),transparent_55%)]" />
+          )}
+          {personalTheme === 'sunset' && (
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,146,60,0.24),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(244,63,94,0.20),transparent_55%)]" />
+          )}
+        </div>
+      )}
       {/* Top Bar */}
       <header className={'border-b sticky top-0 z-30 backdrop-blur-sm transition-colors duration-200 ' + t.header}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-3 sm:gap-3 sm:px-5 sm:py-4">
@@ -1718,7 +1779,46 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                   ];
                   return (
                     <div className="mb-4 rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                      
+                <div className="mb-4 rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                      TEMA PERSONAL (KHUSUS AKUN INI)
+                    </span>
+                    <span className="text-[10px] text-zinc-500">Tidak memengaruhi user lain</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    {([
+                      { id: 'default', label: 'Standar' },
+                      { id: 'sakura', label: '🌸 Sakura' },
+                      { id: 'cyber', label: '⚡ Cyber' },
+                      { id: 'sunset', label: '🌅 Sunset' },
+                    ] as const).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updatePersonalTheme(opt.id, personalWallpaper)}
+                        className={`rounded border px-2 py-1.5 text-[11px] font-medium transition ${
+                          personalTheme === opt.id
+                            ? 'border-amber-400 bg-amber-500/20 text-amber-300'
+                            : 'border-zinc-700 bg-zinc-800/70 text-zinc-300 hover:border-zinc-500'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-2.5">
+                    <input
+                      type="url"
+                      value={personalWallpaper}
+                      onChange={(e) => updatePersonalTheme(personalTheme, e.target.value)}
+                      placeholder="Link wallpaper anime opsional (https://...)"
+                      className="w-full rounded border border-zinc-700 bg-zinc-950/80 px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
                         <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                           PROGRES LEVEL
                         </span>
