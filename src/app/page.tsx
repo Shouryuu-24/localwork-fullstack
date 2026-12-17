@@ -1952,12 +1952,24 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                 ))}
               </div>
 
+              <div className="flex items-center gap-2 mt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                  setShowCafeModal(false);
+                  setEditingCafeId(null);
+                }}
+                  className="flex-1 border border-zinc-700 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:bg-zinc-800/70 transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
               <button
                 type="submit"
-                className={'w-full border py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors mt-3 cursor-pointer ' + t.btnPrimary}
+                className={'flex-[2] border py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ' + t.btnPrimary}
               >
                 {editingCafeId ? 'Simpan Perubahan' : 'Simpan ke Indeks'}
               </button>
+              </div>
             </form>
           </div>
         </div>
