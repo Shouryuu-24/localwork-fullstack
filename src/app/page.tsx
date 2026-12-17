@@ -295,7 +295,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
       }
       const parsed = JSON.parse(raw);
       const valid = ['default', 'sakura', 'cyber', 'sunset'].includes(parsed?.theme) ? parsed.theme : 'default';
-      const wp = typeof parsed?.wallpaper === 'string' && new RegExp('^https?://', 'i').test(parsed.wallpaper.trim()) ? parsed.wallpaper.trim() : '';
+      const wp = typeof parsed?.wallpaper === 'string' && (parsed.wallpaper.trim().startsWith('data:image/') || new RegExp('^https?://', 'i').test(parsed.wallpaper.trim())) ? parsed.wallpaper.trim() : '';
       setPersonalTheme(valid);
       setPersonalWallpaper(wp);
     } catch {
@@ -309,11 +309,38 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
     setPersonalWallpaper(nextWallpaper);
     if (!personalThemeKey) return;
     try {
-      const safeWp = new RegExp('^https?://', 'i').test(nextWallpaper.trim()) ? nextWallpaper.trim() : '';
+      const safeWp = (nextWallpaper.trim().startsWith('data:image/') || new RegExp('^https?://', 'i').test(nextWallpaper.trim())) ? nextWallpaper.trim() : '';
       localStorage.setItem(personalThemeKey, JSON.stringify({ theme: nextTheme, wallpaper: safeWp }));
     } catch {
       // ignore storage quota errors
     }
+  };
+
+  const handlePersonalWallpaperUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1600;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/webp', 0.82);
+        updatePersonalTheme(personalTheme, dataUrl);
+      };
+      if (typeof reader.result === 'string') {
+        img.src = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const [systemPrefersDark, setSystemPrefersDark] = useState(false);
@@ -798,7 +825,7 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
     <div className={'min-h-screen overflow-x-hidden transition-colors duration-200 ' + t.page}>
       {user && (personalTheme !== 'default' || personalWallpaper) && (
         <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-          {personalWallpaper && new RegExp('^https?://', 'i').test(personalWallpaper) && (
+          {personalWallpaper && (personalWallpaper.startsWith('data:image/') || new RegExp('^https?://', 'i').test(personalWallpaper)) && (
             <div
               className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
               style={{ backgroundImage: `url("${personalWallpaper.replace(/"/g, '%22')}")` }}
@@ -1816,6 +1843,31 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                       placeholder="Link wallpaper anime opsional (https://...)"
                       className="w-full rounded border border-zinc-700 bg-zinc-950/80 px-2.5 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-amber-500 focus:outline-none"
                     />
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <label className="cursor-pointer inline-flex items-center rounded border border-zinc-700 bg-zinc-800/80 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-amber-400 transition">
+                        📁 Pilih dari Komputer
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handlePersonalWallpaperUpload}
+                        />
+                      </label>
+                      {personalWallpaper && (
+                        <button
+                          type="button"
+                          onClick={() => updatePersonalTheme(personalTheme, '')}
+                          className="inline-flex items-center rounded border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-medium text-red-300 hover:bg-red-500/20 transition"
+                        >
+                          Hapus Wallpaper
+                        </button>
+                      )}
+                      <span className="text-[10px] text-zinc-500">
+                        {personalWallpaper.startsWith('data:image/')
+                          ? 'Wallpaper lokal aktif'
+                          : 'PNG, JPG, WebP'}
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
