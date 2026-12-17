@@ -1756,8 +1756,8 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
 
       {/* Modal Tambah / Edit Lokasi */}
       {showCafeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 overflow-y-auto">
-          <div className={'w-full max-w-lg border p-6 sm:p-7 my-8 ' + t.modalBg}>
+        <div className="py-4 fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 overflow-y-auto">
+          <div className={'max-h-[90vh] overflow-y-auto w-full max-w-lg border p-6 sm:p-7 my-8 ' + t.modalBg}>
             <div className={'flex items-center justify-between border-b pb-3 mb-5 ' + t.borderSubtle}>
               <h3 className="text-base font-bold uppercase tracking-tight">
                 {editingCafeId ? 'Edit Data Lokasi' : 'Tambah Data Lokasi'}
