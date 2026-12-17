@@ -1,4 +1,6 @@
 'use client';
+import PersonalThemeBackground from '@/components/PersonalThemeBackground';
+
 import PhotoLightbox from '@/components/PhotoLightbox';
 import CafeMap from '@/components/CafeMap';
 
@@ -288,6 +290,7 @@ function CafeDetailContent() {
 
   return (
     <div className={`min-h-screen transition-colors duration-200 ${t.page}`}>
+      <PersonalThemeBackground />
       <header className={`border-b ${t.borderSubtle}`}>
         <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
           <Link
