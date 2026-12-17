@@ -149,6 +149,14 @@ export default function LocalWorkPage() {
       };
       if (typeof reader.result === 'string') img.src = reader.result;
     };
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      alert('Format file tidak didukung. Hanya gambar JPG, PNG, atau WEBP yang diperbolehkan.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Ukuran gambar maksimal 2 MB.');
+      return;
+    }
     reader.readAsDataURL(file);
   };
 const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
@@ -575,6 +583,14 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
       const result = ev.target?.result as string;
       if (result) startCropWithImage(result);
     };
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      alert('Format file tidak didukung. Hanya gambar JPG, PNG, atau WEBP yang diperbolehkan.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Ukuran gambar maksimal 2 MB.');
+      return;
+    }
     reader.readAsDataURL(file);
     e.target.value = '';
   }
@@ -1644,10 +1660,9 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*"
                       onChange={handleAvatarFileSelect}
                       className="hidden"
-                    />
+                     accept="image/jpeg,image/png,image/webp" />
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
@@ -1813,10 +1828,9 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                     Pilih Foto
                     <input
                       type="file"
-                      accept="image/*"
                       onChange={handleCafeImageUpload}
                       className="hidden"
-                    />
+                     accept="image/jpeg,image/png,image/webp" />
                   </label>
                   <input
                     type="text"
