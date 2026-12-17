@@ -1,4 +1,5 @@
 'use client';
+import PhotoLightbox from '@/components/PhotoLightbox';
 import CafeMap from '@/components/CafeMap';
 
 import React, { Suspense, useEffect, useState } from 'react';
@@ -578,6 +579,7 @@ function CafeDetailContent() {
           )}
         </section>
       </main>
+          <PhotoLightbox url={lightboxUrl} onClose={() => setLightboxUrl(null)} />
     </div>
   );
 }

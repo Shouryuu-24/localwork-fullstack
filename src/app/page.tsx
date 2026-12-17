@@ -1305,10 +1305,10 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
             {detailCafe.imageUrl && (
               <div className="mb-4 h-56 w-full overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
                 <img
-                  src={detailCafe.imageUrl}
+                  src={detailCafe.imageUrl || '/default-cafe.svg'}
                   alt={detailCafe.name}
                   className="h-full w-full object-cover"
-                />
+                 onError={(e) => { e.currentTarget.src = '/default-cafe.svg'; }} />
               </div>
             )}
 
@@ -1843,10 +1843,10 @@ const [currentHour, setCurrentHour] = useState<number | undefined>(undefined);
                 {cafeForm.imageUrl && (
                   <div className="mt-2 relative h-28 w-full overflow-hidden rounded-lg border border-stone-600/40">
                     <img
-                      src={cafeForm.imageUrl}
+                      src={cafeForm.imageUrl || '/default-cafe.svg'}
                       alt="Preview lokasi"
                       className="h-full w-full object-cover"
-                    />
+                     onError={(e) => { e.currentTarget.src = '/default-cafe.svg'; }} />
                     <button
                       type="button"
                       onClick={() => setCafeForm({ ...cafeForm, imageUrl: '' })}
